@@ -1,0 +1,57 @@
+/* Coninsa design tokens — from "Manual de Marca uso IA".
+   Import once in main.ts: import "@/assets/coninsa-tokens.css"; */
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&display=swap");
+
+:root {
+  /* Primary */
+  --coninsa-green: #80c342;
+  --coninsa-navy: #233782;
+  --coninsa-teal: #006e69;
+  /* Secondary */
+  --coninsa-aqua: #33bea6;
+  --coninsa-yellow: #ffc30f;
+  /* Backgrounds */
+  --coninsa-bg: #ffffff;
+  --coninsa-gray: #d1d3d4;
+  --coninsa-light: #eaeaea;
+
+  /* Semantic (text only in navy/teal: green, aqua, yellow fail contrast on white) */
+  --color-text: var(--coninsa-navy);
+  --color-text-muted: var(--coninsa-teal);
+  --color-accent: var(--coninsa-green);
+  --color-surface: var(--coninsa-bg);
+  --color-surface-alt: var(--coninsa-light);
+  --color-border: var(--coninsa-gray);
+
+  /* Chart series, in order */
+  --chart-1: var(--coninsa-navy);
+  --chart-2: var(--coninsa-green);
+  --chart-3: var(--coninsa-teal);
+  --chart-4: var(--coninsa-yellow);
+  --chart-5: var(--coninsa-aqua);
+  --chart-6: var(--coninsa-gray);
+
+  /* Typography */
+  --font-family: "Montserrat", system-ui, sans-serif;
+  --font-weight-title: 800;
+  --font-weight-subtitle: 700;
+  --font-weight-body: 400;
+  --font-weight-light: 300;
+}
+
+body {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-body);
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+h1,
+h2 {
+  font-weight: var(--font-weight-title);
+}
+
+h3,
+h4 {
+  font-weight: var(--font-weight-subtitle);
+}
