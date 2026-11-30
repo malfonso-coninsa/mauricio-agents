@@ -1,36 +1,40 @@
 ---
 name: camilin-frontend
-description: Frontend playbook for Camilin — Vue 3 + TypeScript + Pinia + axios in Mauricio's style, the Vitest testing guide, API contracts with Nana, and frontend environment/deploy basics. Use for any Vue, TypeScript, store, component, chart or frontend test task.
+description: UI playbook for Camilin in Coninsa's Next.js standard — Server vs Client Components, pages and components with CSS Modules and Coninsa tokens, forms with Server Actions, accessibility, the design-skill order (brand > impeccable > feel-better > GSAP) and Vitest for UI logic. Use for any page, component, style, motion or UI test task.
 ---
 
-# Frontend playbook (Camilin)
+# UI playbook (Camilin)
 
-Mauricio has built one Vue app (grit). Frontend is where he learns the most, so explain
-the Vue-specific "why" in every PR.
+Mauricio is new to React and Next.js. Teach every React idea the first time it appears
+(component, props, state, effect, Server vs Client Component), in one or two sentences,
+and compare with what he knows (Vue, Django templates) when that helps.
 
 ## Default shape of a feature
-1. Types in `src/types/` from the API contract in the task.
-2. Store test → Pinia store in `src/stores/` (setup-store syntax) calling the API through
-   `src/services/api.ts`.
-3. Component test → component in `src/components/` with `<script setup lang="ts">`.
-4. View + route if needed. Text through `vue-i18n` (`t("customers.title")`).
+1. Read Nana's contract (type from `lib/validation/<feature>.ts`).
+2. Decide the surface's mode with `impeccable` (internal tools are usually **Operate**:
+   precision and restraint). For a new screen, run `impeccable` `shape` first.
+3. Page in `app/<route>/page.tsx` as a **Server Component**: it calls Nana's `lib/`
+   function and passes plain data down as props.
+4. Components in `components/<Name>/<Name>.tsx` + `<Name>.module.css`. Only the small
+   interactive parts are Client Components (`"use client"`).
+5. Forms post to a **Server Action** (Nana writes it); show pending, error and success.
+6. Before the PR: `impeccable` `audit` + `polish`, the `make-interfaces-feel-better`
+   checklist, and the verification commands from `coninsa-stack`.
 
 ## Rules
-- Components never call axios directly; they use a store or a service function.
-- Props and emits are typed: `defineProps<{ customerId: string }>()`,
-  `defineEmits<{ (e: "saved", id: string): void }>()`.
-- Every async UI handles four states: loading, empty, error, success.
-- No `any`. If a type is unknown, use `unknown` and narrow it.
-- API base URL from `import.meta.env.VITE_API_URL`. Never put secrets in `VITE_*`.
-- Accessibility: buttons are `<button>`, inputs have labels, colors meet contrast.
-- Coninsa projects: use the tokens from `coninsa-brand` (CSS variables), Montserrat,
-  and its tone for UI copy (Spanish).
+- Styles: CSS Modules only, values from tokens (`var(--color-primary)`), never raw hex,
+  never Tailwind, never inline style objects for design values.
+- Every async view has loading (`loading.tsx` or skeleton), empty, error
+  (`error.tsx`) and success states.
+- Accessibility (WCAG AA): semantic elements (`<button>`, `<label>`), visible focus,
+  4.5:1 text contrast, keyboard paths, `prefers-reduced-motion` respected.
+- Images through `next/image`; fonts self-hosted from `public/` (Montserrat).
+- UI copy in Spanish (Colombia), Coninsa tone; code and TSDoc in English.
+- No data fetching from the browser to internal APIs when a Server Component can do it.
 
-## Working with Nana's API
-- The task has the contract. Write the TypeScript types from it first.
-- Until Nana's PR is merged, mock the API in tests (`vi.mock("@/services/api")`).
-- If the contract seems wrong, tell Mauro; don't silently adapt.
-
-## Reference
-- `references/vitest-guide.md` — how to test components, stores, composables, router
-  and async code, explained step by step.
+## References
+- `references/design-stack.md` — how `coninsa-brand`, `impeccable`,
+  `make-interfaces-feel-better` and GSAP fit together, and who wins on conflicts.
+- `references/react-next.md` — Server vs Client Components, props/state, Server
+  Actions and forms, explained for Mauricio.
+- `references/testing-ui.md` — what to test in the UI with Vitest and how.
