@@ -27,7 +27,7 @@ export function CustomerCard({ name, segment, contracts }: CustomerCardProps) {
 | | Server Component (default) | Client Component (`"use client"`) |
 |---|---|---|
 | Runs | On the server, at request/build time | In the browser (also pre-rendered on the server) |
-| Can | Read data via `lib/`, use secrets, be async | Use state, effects, event handlers, browser APIs, GSAP |
+| Can | Read data via `lib/`, use secrets, be async | Use state, effects, event handlers, browser APIs |
 | Cannot | `useState`, `onClick`, browser APIs | Import `lib/` (server-only), read secrets |
 | Ships JS to browser | No | Yes |
 

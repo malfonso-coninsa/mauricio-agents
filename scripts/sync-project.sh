@@ -12,9 +12,8 @@
 # Usage:
 #   scripts/sync-project.sh <project-path>
 #
-# Every project gets the Coninsa skills (this repo is for Coninsa Azure apps) and the
-# design stack (impeccable, make-interfaces-feel-better, 4 GSAP skills). Install the
-# third-party ones globally first (see README "Design skills").
+# Every project gets the same team skills: the Coninsa standard and Mauricio's school.
+# No third-party design or animation skills: Coninsa's standard is the only design source.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,14 +22,8 @@ PROJECT="$(cd "$PROJECT" && pwd)"
 shift
 
 # Team skills that live in this repo.
-OWN=(coninsa-stack coninsa-brand coninsa-delivery mauricio-conventions tdd-edge-cases
-  teaching-mode lead-delegation nana-backend camilin-frontend)
-# Third-party skills installed globally with `npx skills` (copied from ~/.agents/skills).
-# Only the GSAP skills Camilin needs for React; add gsap-plugins/gsap-performance later
-# if a task really needs them, so the agents' skill list stays small.
-EXTERNAL=(impeccable make-interfaces-feel-better gsap-core gsap-react gsap-timeline
-  gsap-scrolltrigger)
-
+OWN=(coninsa-stack coninsa-brand coninsa-delivery stack-bridge mauricio-conventions
+  tdd-edge-cases teaching-mode lead-delegation nana-backend camilin-frontend)
 for flag in "$@"; do
   case "$flag" in
     --coninsa) ;; # kept for compatibility: Coninsa skills are always included now
@@ -56,22 +49,11 @@ for name in "${OWN[@]}"; do
   install_skill "$name" "$REPO/skills/$name"
 done
 
-echo "Third-party skills from ~/.agents/skills"
-missing=0
-for name in "${EXTERNAL[@]}"; do
-  if [[ -d "$HOME/.agents/skills/$name" ]]; then
-    install_skill "$name" "$HOME/.agents/skills/$name"
-  else
-    echo "  ! $name not installed globally (see README \"Design skills\")"
-    missing=1
-  fi
-done
-
 # Skills in the project that this repo no longer ships (e.g. after the v0.3.0 stack change).
 echo "Other skills already in the project (not managed here, review them):"
 for dir in "$PROJECT"/.agents/skills/*/; do
   name="$(basename "$dir")"
-  if [[ ! " ${OWN[*]} ${EXTERNAL[*]} " =~ " $name " ]]; then
+  if [[ ! " ${OWN[*]} " =~ " $name " ]]; then
     echo "  ? $name"
   fi
 done
@@ -87,4 +69,3 @@ Review with "git status", then commit so JSM HQ clones it into the sandboxes:
   git add .agents/skills .claude/skills
   git commit -m "chore(agents): sync team skills $VERSION"
 EOF
-exit "$missing"

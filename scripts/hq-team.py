@@ -33,15 +33,7 @@ DOCS_SERVER = [
     "owasp.org",
     "cheatsheetseries.owasp.org",
 ]
-DOCS_UI = [
-    "gsap.com",
-    "impeccable.style",
-    "www.w3.org",
-    # Impeccable downloads its engine binary from GitHub releases.
-    "github.com",
-    "objects.githubusercontent.com",
-    "release-assets.githubusercontent.com",
-]
+DOCS_UI = ["www.w3.org"]
 
 
 def role(name):
@@ -72,7 +64,7 @@ def build_team():
             "model": "",
             "mode": "local",
             "color": "#3ee0d0",
-            "skills": ["lead-delegation", "coninsa-delivery", "inkdrop-journal"],
+            "skills": ["lead-delegation", "coninsa-delivery", "stack-bridge", "inkdrop-journal"],
             "roleMd": role("mauro"),
             "sandbox": {
                 "resources": {"cpus": 2, "memoryGb": 1},
@@ -91,8 +83,7 @@ def build_team():
             "model": "",
             "mode": "sandbox",
             "color": "#29adff",
-            "skills": ["camilin-frontend", "coninsa-brand", "impeccable",
-                       "make-interfaces-feel-better", "gsap-react"],
+            "skills": ["camilin-frontend", "coninsa-brand", "stack-bridge"],
             "roleMd": role("camilin"),
             "sandbox": {
                 "resources": {"cpus": 4, "memoryGb": 2},
@@ -111,7 +102,7 @@ def build_team():
             "model": "",
             "mode": "sandbox",
             "color": "#ffd23a",
-            "skills": ["nana-backend", "coninsa-stack"],
+            "skills": ["nana-backend", "coninsa-stack", "stack-bridge"],
             "roleMd": role("nana"),
             "sandbox": {
                 "resources": {"cpus": 4, "memoryGb": 2},
