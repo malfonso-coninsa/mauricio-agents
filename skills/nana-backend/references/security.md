@@ -1,50 +1,71 @@
-# Security basics for Django + DRF + Vue
+# Security in Coninsa's Next.js standard
 
-## CORS (Cross-Origin Resource Sharing)
-- What: a browser rule. A page on `https://app.coninsa.co` can only read responses from
-  `https://api.coninsa.co` if the API answers with headers allowing that origin.
-- Configure with `django-cors-headers`:
-  ```python
-  CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")  # exact origins, with scheme
-  CORS_ALLOW_CREDENTIALS = True  # only if you send cookies
-  ```
-- Never `CORS_ALLOW_ALL_ORIGINS = True` in production.
-- "Preflight": for JSON POSTs or custom headers, the browser first sends `OPTIONS`.
-  If it fails, you see a CORS error even though your view is fine.
+## 1. Sign-in with Entra ID (OIDC, Authorization Code + PKCE)
+Words first:
+- **OIDC** (OpenID Connect): the standard sign-in protocol on top of OAuth 2.0. Entra ID
+  tells the app who the user is with a signed **ID token**.
+- **PKCE**: a one-time secret pair that proves the browser that started the login is the
+  one finishing it. Stops stolen authorization codes from being used.
 
-## CSRF (Cross-Site Request Forgery)
-- What: another site tricks the browser into sending a request **with the user's
-  cookies** to your API.
-- Matters when auth is in cookies (sessions, or JWT in httpOnly cookies).
-  With `Authorization: Bearer` headers, the browser does not attach them automatically,
-  so CSRF risk is low — but then XSS risk on the token is higher (see below).
-- `CSRF_TRUSTED_ORIGINS = ["https://app.coninsa.co"]` must list the frontend origin(s).
+Flow:
+1. `/auth/login` → build the Entra URL with `state`, `nonce` and a PKCE challenge; keep
+   the verifier/state in a short-lived signed cookie.
+2. Entra authenticates (SSO + MFA) and redirects to `ENTRA_REDIRECT_URI`
+   (must match the registration exactly).
+3. `/auth/callback` → exchange the code (`openid-client`), validate the ID token, map the
+   user's Entra groups/app roles to `admin | gestor | consulta`, create the session.
 
-## Where to keep JWTs in the browser
-| Option | Risk |
-|---|---|
-| `localStorage` | Any XSS (injected script) can read and steal the token. |
-| httpOnly cookie | JS cannot read it, so XSS cannot steal it; you must handle CSRF. |
-Recommended for production: refresh token in an httpOnly, `Secure`, `SameSite=Lax`
-cookie; short-lived access token (5 minutes is good). In Mauricio's grit settings,
-`JWT_AUTH_HTTPONLY = False  # False for development` — that line must be `True` in
-production.
+```ts filename="lib/auth/entra.ts" title="openid-client configuration"
+import "server-only";
+import * as client from "openid-client";
 
-## Secrets
-- From environment variables only. `.env` files are gitignored; provide `.env.example`
-  with names and fake values.
-- If a secret is committed, rotating it is mandatory; deleting the commit is not enough.
+/**
+ * Discovers Entra ID's OIDC configuration for this tenant.
+ *
+ * @returns The openid-client configuration used by login and callback.
+ */
+export async function getEntraConfig(): Promise<client.Configuration> {
+  return client.discovery(
+    new URL(`https://login.microsoftonline.com/${process.env.ENTRA_TENANT_ID}/v2.0`),
+    process.env.ENTRA_CLIENT_ID!,
+    process.env.ENTRA_CLIENT_SECRET!,
+  );
+}
+```
 
-## DRF checklist
-- `DEFAULT_PERMISSION_CLASSES = ["rest_framework.permissions.IsAuthenticated"]` as the
-  safe default; open endpoints explicitly with `AllowAny`.
-- Filter querysets by `request.user` for personal data (prevents IDOR).
-- Throttling for login, signup, password reset and expensive endpoints.
-- Serializers: list `fields` explicitly; never `fields = "__all__"` on models with
-  sensitive columns.
-- Webhooks (Paddle, ERP callbacks): verify the signature before trusting the body.
+## 2. Session: HMAC-signed cookie
+- **HMAC**: a signature made with a secret key. If anyone changes the cookie, the
+  signature no longer matches and the session is rejected.
+- Cookie payload: user id, roles, expiry. Nothing sensitive (the browser can read it
+  even if it can't change it).
+- Attributes: `HttpOnly` (JS can't read it → XSS can't steal it), `Secure` (HTTPS only),
+  `SameSite=Lax` (not sent on cross-site POSTs → CSRF protection), short `Max-Age`.
+- Compare signatures with `crypto.timingSafeEqual`, never `===` (timing attacks).
 
-## OWASP Top 10, the parts that matter most here
-Broken access control (IDOR), injection (raw SQL), auth failures (weak token handling),
-security misconfiguration (DEBUG=True, open CORS), vulnerable dependencies
-(`pipenv check`, `pnpm audit`).
+## 3. Authorization (RBAC)
+- Permissions are explicit: `customers:read`, `customers:export`, `admin:users`.
+- Role → permissions map in `lib/authz/roles.ts`. `consulta` is read-only.
+- **Deny by default**: no permission listed → 403.
+- `middleware.ts` assigns a `requestId` and blocks unauthenticated access to protected
+  routes, but **is not enough**: every route handler and Server Action checks again.
+- The route × role matrix test covers every route with every role (allowed and denied).
+
+## 4. Browser-side risks
+- **XSS** (injected script): React escapes output by default. Never use
+  `dangerouslySetInnerHTML` with user or AI content. Validate inputs with Zod.
+- **CSP** (`Content-Security-Policy` header): restricts where scripts, styles and fonts
+  can load from. Self-host Montserrat so no third-party font domain is needed.
+- **CSRF**: Server Actions check the request origin; `SameSite` cookies help. Route
+  handlers that change data accept only `POST/PUT/DELETE` with a session check.
+
+## 5. Secrets
+- From `process.env` only, read in `lib/` (server). `NEXT_PUBLIC_*` is embedded in the
+  browser bundle: never a secret there.
+- Locally `.env.local` (git-ignored). In Azure: Key Vault + Managed Identity.
+- A secret that reached git is exposed: report it, rotate it. Deleting the commit is
+  not enough.
+
+## 6. Logs
+`lib/logger.ts` writes JSON lines with `requestId` and masks sensitive fields
+(email, ID number, phone, address, tokens) as `[REDACTED]`. Log events and ids, not
+payloads.

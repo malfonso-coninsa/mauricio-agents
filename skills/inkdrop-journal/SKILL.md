@@ -1,6 +1,6 @@
 ---
 name: inkdrop-journal
-description: Mauro's note-driven workflow in Inkdrop — implementation plan notes per feature, lessons in Coninsa/02_Projects, ADRs and board logs in Coninsa/04_Binnacle, and the final project report + README for Coninsa. Use when planning a feature, after a PR is merged, after a decision, at the end of a board, or when closing a project.
+description: Mauro's note-driven workflow in Inkdrop — implementation plan notes, QA evidence notes, lessons in Coninsa/02_Projects, ADRs and board logs in Coninsa/04_Binnacle, and the final project report, RFC draft and README for Coninsa. Use when planning a feature, after a PR is merged, after a decision, at the end of a board, or when closing a project.
 ---
 
 # Inkdrop journal (note-driven, teaching style)
@@ -22,18 +22,20 @@ This skill adds **where notes go, the teaching style, and the project lifecycle*
 | Note | Notebook | Answers |
 |---|---|---|
 | Implementation plan (one per feature/board) | `Coninsa/04_Binnacle/<project>` | What will we build, in which phases, with which decisions? Status as it happens. |
+| QA evidence (one per feature) | `Coninsa/04_Binnacle/<project>` | Which cases were tested, how, and with what result? (Coninsa requires it to deploy) |
+| Service-desk requests | `Coninsa/04_Binnacle/<project>` | What did we ask for (DB, API access, Entra registration, TPI validation), when, status? |
 | ADR | `Coninsa/04_Binnacle/<project>` | What did we decide and why? |
 | Board log / incident | `Coninsa/04_Binnacle/<project>` | What happened? |
 | Lesson | `Coninsa/02_Projects/<project>` | How does X work? (reusable knowledge) |
-| Project report | `Coninsa/04_Binnacle/<project>` | The whole story, for Coninsa. Exported when the project closes. |
+| Project report + RFC draft | `Coninsa/04_Binnacle/<project>` | The whole story and the Change Committee request. Exported at delivery. |
 
 Rule of thumb: **02_Projects = what Mauricio learned; 04_Binnacle = what the project
 did and why.**
 
 Find notebook IDs with `list-notebooks`. Before creating a lesson, `search-notes` for the
 topic and update it instead of duplicating. Tags: project name + type (`plan`, `adr`,
-`log`, `incident`, `lesson`, `report`) + topic (`security`, `deploy`, `api`, `vue-testing`,
-`django`, `dbt`, `docker`). Always report back the `inkdrop://note/<id>` link.
+`log`, `incident`, `lesson`, `report`, `qa`, `request`) + topic (`security`, `react`,
+`nextjs`, `prisma`, `entra-id`, `gemini`, `azure`, `testing`, `design`, `docker`). Always report back the `inkdrop://note/<id>` link.
 
 ## Teaching style inside notes
 
@@ -50,16 +52,16 @@ Max ~3 alerts per note, or they stop standing out. Example:
 
 ```markdown
 > [!WARNING]
-> `VITE_*` variables are embedded in the JS bundle. Anyone can read them in the browser,
-> so an ERP key there is a public key.
+> `NEXT_PUBLIC_*` variables are embedded in the JS bundle. Anyone can read them in the
+> browser, so an API key there is a public key.
 ```
 
 ### Snippets — always point to the real code
 Use code-block attributes so the snippet is clickable and explains itself:
 
 ````markdown
-```python filename="erp/clients/erp_client.py" line=42 title="timeout on every ERP call"
-response = self.session.post(url, json=payload, timeout=self.timeout)
+```ts filename="lib/integrations/cbr/client.ts" line=24 title="timeout on every CBR call"
+signal: AbortSignal.timeout(10_000), // a hung API must not hang our request
 ```
 ````
 
@@ -88,6 +90,9 @@ Flows, sequences and architecture go in a ` ```mermaid ` block (follow `mermaid`
 - When a PR is merged, tick its phase in the plan's **Status** (`patch-note`), with the
   PR number.
 - Write or update the **lesson** in `02_Projects` from the PR's Learning notes.
+- Append the PR's edge-case table to the feature's **QA evidence** note, one row per case
+  (format in `coninsa-delivery`), with the PR number and the verification summary.
+  Manual UI checks: ask Mauricio for the screenshot and add the row.
 - Approved decisions → **ADR** note (template in `lead-delegation`), linked from the plan.
 
 ### 3. End of a board
@@ -104,6 +109,9 @@ Add the proposed version tags. If the note is too long, use `split-long-note`.
    - How to run, test and deploy
    - Known limits and next steps
    - Timeline (boards, versions)
-2. Assign a `docs(readme)` task to the right worker to turn it into the repo's
-   `README.md` (+ `docs/decisions/` with the ADRs) — in English, no internal links to
-   Inkdrop, no secrets. Mauricio exports the report note (PDF/HTML) for the company.
+2. Assign a `docs(readme)` task to turn it into the repo's `README.md` + `docs/`
+   (structure in `coninsa-delivery`; ADRs in `docs/decisions/`) — English, no Inkdrop
+   links, no secrets.
+3. Consolidate the QA evidence notes into one **QA document** note.
+4. Draft the **RFC** note (fields in `coninsa-delivery`) for the next last-business-Friday
+   committee. Mauricio exports and sends QA document, documentation and RFC.

@@ -1,122 +1,94 @@
-# Consuming external APIs (ERP, payments, OAuth providers)
+# Consuming Coninsa APIs and the data warehouse
 
-Mauricio already knows how to POST JSON to a URL and read the response with DRF.
-What this adds: **headers, authentication, failure handling, and testing**.
+Sources: **CBR API** (Swagger), **Alianza** and **Cogi** APIs, **CBR Datamart**, and the
+data area's **Azure SQL** warehouse. Access is requested through the service desk;
+credentials arrive as environment variables. The browser never calls these directly:
+keys stay on the server and CORS never becomes a problem.
 
-## 1. Put every external API behind one client class
+## 1. One client module per source
 ```
-<app>/clients/erp_client.py   # talks HTTP, knows URLs and headers
-<app>/services/erp_sync.py    # business logic, uses the client
+lib/integrations/cbr/client.ts     # HTTP: base URL, headers, timeouts, retries
+lib/integrations/cbr/schemas.ts    # Zod schemas of the responses (from Swagger)
+lib/<feature>/service.ts           # business logic uses the client
 ```
-Why: the rest of the code never builds URLs or headers, tests mock one class, and when
-the ERP changes you edit one file.
+Why: one place knows URLs and headers, tests mock one module, and a change in the
+API touches one file.
 
-```python
-import requests
-from django.conf import settings
+```ts filename="lib/integrations/cbr/client.ts" title="typed client with timeout and response validation"
+import "server-only";
+import { z } from "zod";
+import { logger } from "@/lib/logger";
+import { customerListSchema } from "./schemas";
 
+export class CbrApiError extends Error {}
 
-class ERPClientError(Exception):
-    """Raised when the ERP answers with an error after all retries."""
-
-
-class ERPClient:
-    """
-    Thin HTTP client for the company ERP.
-
-    Notes:
-        - One requests.Session is reused so TCP connections are pooled.
-        - Every call has a timeout; without one, a hung ERP blocks the worker forever.
-    """
-
-    def __init__(self, base_url=None, api_key=None, timeout=(3.05, 30)):
-        self.base_url = (base_url or settings.ERP_BASE_URL).rstrip("/")
-        self.timeout = timeout  # (connect seconds, read seconds)
-        self.session = requests.Session()
-        self.session.headers.update(
-            {
-                "Authorization": f"Bearer {api_key or settings.ERP_API_KEY}",
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-                "User-Agent": "coninsa-profiler/0.1",
-            }
-        )
-
-    def get_customers(self, document_ids):
-        """
-        Fetches customers by identification number.
-
-        Args:
-            document_ids (list[str]): Identification numbers, as strings to keep
-                leading zeros.
-
-        Returns:
-            list[dict]: Raw customer records from the ERP.
-
-        Raises:
-            ERPClientError: On 4xx (except 429) or after retries on 5xx.
-        """
-        response = self.session.post(
-            f"{self.base_url}/customers/search",
-            json={"document_ids": document_ids},
-            timeout=self.timeout,
-        )
-        if response.status_code >= 400:
-            raise ERPClientError(f"ERP {response.status_code}: {response.text[:200]}")
-        return response.json()["results"]
+/**
+ * Searches customers in the CBR API.
+ *
+ * @param documentIds - Identification numbers, as strings to keep leading zeros.
+ * @returns Customers validated against the CBR schema.
+ * @throws {CbrApiError} On a non-2xx answer or an unexpected response shape.
+ */
+export async function searchCustomers(documentIds: string[]) {
+  const response = await fetch(`${process.env.CBR_API_URL}/customers/search`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.CBR_API_TOKEN}`, // or X-API-Key: ask the owner
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ documentIds }),
+    signal: AbortSignal.timeout(10_000), // a hung API must not hang our request
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    logger.warn("cbr.search.failed", { status: response.status }); // no payload: personal data
+    throw new CbrApiError(`CBR ${response.status}`);
+  }
+  const parsed = customerListSchema.safeParse(await response.json());
+  if (!parsed.success) throw new CbrApiError("Unexpected CBR response shape");
+  return parsed.data;
+}
 ```
 
-## 2. Which headers, and why
-| Header | What it does |
+## 2. Headers, and why
+| Header | Purpose |
 |---|---|
-| `Authorization: Bearer <token>` | Most common auth. The ERP gives you a token (or you get one via OAuth client-credentials). |
-| `X-API-Key: <key>` | Alternative some APIs use instead of Bearer. **Ask the ERP team which one they expect.** |
-| `Content-Type: application/json` | Tells the server the body you send is JSON. |
-| `Accept: application/json` | Tells the server you want JSON back. |
-| `Idempotency-Key: <uuid>` | For POSTs that create things (payments, orders): if you retry, the server does not create it twice. Only if the API supports it. |
-| `User-Agent` | Identifies your app in their logs; helps when you ask them for support. |
+| `Authorization: Bearer <token>` or `X-API-Key` | Auth — ask the API owner which one |
+| `Content-Type: application/json` | The body you send is JSON |
+| `Accept: application/json` | You want JSON back |
+| `Idempotency-Key: <uuid>` | Safe retries for POSTs that create things (if supported) |
 
-Questions to ask the ERP team before writing code:
-1. Auth type: API key, Bearer token, OAuth2 client credentials, or Basic? How does it expire?
-2. Base URL for test (sandbox) and for production. IP allowlist needed?
-3. Rate limits (requests per minute) and what they return when exceeded (429?).
-4. Pagination style (page/size, offset/limit, cursor/next URL).
-5. Date and number formats, timezone, encoding.
-6. An example request and response (ideally an OpenAPI/Swagger file).
+Questions for the API owner before coding: auth type and expiry, base URL per
+environment, rate limits and the 429 behavior, pagination style, date/number formats,
+and the Swagger/OpenAPI file.
 
-## 3. Failures you must handle
-- **Timeout / connection error** → retry with exponential backoff (1s, 2s, 4s…).
-- **429 Too Many Requests** → wait (`Retry-After` header if present) and retry.
-- **5xx** → retry a few times, then fail loudly.
-- **401/403** → do not retry; credentials are wrong or expired. Log and alert.
-- **4xx other** → do not retry; your request is wrong.
-In Celery: `@shared_task(autoretry_for=(requests.Timeout, requests.ConnectionError), retry_backoff=True, max_retries=5)`.
+## 3. Failures
+- Timeout / network error / 5xx → retry with backoff (1s, 2s, 4s), max 3.
+- 429 → wait (`Retry-After` if present), then retry.
+- 401/403 → don't retry: credentials wrong or expired; log and surface a clear error.
+- Other 4xx → don't retry: our request is wrong.
+- Always validate the response with Zod: an API that changes shape must fail loudly.
 
-## 4. Pagination
-Loop until there is no next page; never assume one page has everything.
+## 4. Azure SQL warehouse (read-only)
+- Entra ID authentication, no SQL passwords: locally `az login`; in Azure, Managed
+  Identity (`DefaultAzureCredential`).
+- Driver `mssql` is outside the standard tables → ADR + TPI validation first.
+- Parametrized queries only (`request.input("id", sql.VarChar, id)`), in one module
+  `lib/integrations/warehouse/`. Select only the columns needed; aggregate in SQL when
+  possible (the data area asked for efficient queries).
 
-## 5. Testing (never call the real API in tests)
-```python
-from unittest.mock import patch
+## 5. Tests — never call real services
+```ts filename="tests/integrations/cbr.test.ts" title="mocking fetch"
+import { afterEach, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+import { searchCustomers, CbrApiError } from "@/lib/integrations/cbr/client";
 
-@patch("erp.clients.erp_client.requests.Session.post")
-def test_get_customers_raises_on_500(mock_post):
-    mock_post.return_value.status_code = 500
-    mock_post.return_value.text = "boom"
-    with pytest.raises(ERPClientError):
-        ERPClient(base_url="https://erp.test", api_key="x").get_customers(["123"])
+afterEach(() => vi.unstubAllGlobals());
+
+it("should throw CbrApiError on a 500", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("boom", { status: 500 })));
+  await expect(searchCustomers(["007"])).rejects.toBeInstanceOf(CbrApiError);
+});
 ```
-Also test: empty results, missing fields, 429, timeout, leading-zero IDs.
-
-## 6. Security
-- Keys live in env vars (`ERP_API_KEY`), never in code, never in logs. Log only the
-  status code and a short, safe part of the body.
-- Always HTTPS. Never disable certificate verification (`verify=False`).
-- Customer data (ID numbers, names) is personal data under Colombian law
-  (Ley 1581 de 2012): store only what you need, do not log it, do not paste it into notes.
-
-## 7. CORS does not apply here
-CORS is a **browser** rule. When Django calls the ERP server-to-server, CORS does not
-matter. It only matters when the Vue app (in the browser) calls an API on a different
-origin. That's why the ERP should be called from the backend, not from Vue: the key stays
-secret and CORS is not a problem.
+Also test: timeout, 429, empty list, missing fields, leading-zero ids.

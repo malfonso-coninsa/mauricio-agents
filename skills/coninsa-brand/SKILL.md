@@ -1,57 +1,61 @@
 ---
 name: coninsa-brand
-description: Coninsa brand rules for anything visual or written for Coninsa — colors, Montserrat typography, logos, tone of voice, chart palette, CSS tokens and matplotlib style. Use for every Coninsa project UI, dashboard, chart, report or presentation.
+description: Coninsa brand rules for every Coninsa application — palette, the two-layer CSS token model (styles/tokens.css), Montserrat self-hosted, logos and isotype, tone of voice in Spanish, WCAG contrast rules and chart colors. Use for any Coninsa screen, component, chart, document or presentation.
 ---
 
-# Coninsa brand (from "Manual de Marca uso IA")
+# Coninsa brand
 
-Applies to **every Coninsa project**. Personal projects do not use it.
+Sources: "Manual de Marca uso IA" and the Web Application Standard v1.5. Applies to
+every Coninsa project.
 
-## Colors
-| Role | Hex | Token |
+## Palette
+| Name | Hex | Layer-1 token |
 |---|---|---|
-| Primary green | `#80c342` | `--coninsa-green` |
-| Primary navy | `#233782` | `--coninsa-navy` |
-| Primary teal | `#006e69` | `--coninsa-teal` |
-| Secondary aqua | `#33bea6` | `--coninsa-aqua` |
-| Secondary yellow | `#ffc30f` | `--coninsa-yellow` |
-| Background white | `#ffffff` | `--coninsa-bg` |
-| Background gray | `#d1d3d4` | `--coninsa-gray` |
-| Background light gray | `#eaeaea` | `--coninsa-light` |
+| Verde (primary) | `#80c342` | `--coninsa-verde` |
+| Azul (primary) | `#233782` | `--coninsa-azul` |
+| Teal (primary) | `#006e69` | `--coninsa-teal` |
+| Teal claro (secondary) | `#33bea6` | `--coninsa-teal-claro` |
+| Amarillo (secondary) | `#ffc30f` | `--coninsa-amarillo` |
+| Rojo (errors only) | `#dd2b43` | `--coninsa-rojo` |
+| Blanco | `#ffffff` | `--coninsa-blanco` |
+| Gris | `#d1d3d4` | `--coninsa-gris` |
+| Gris claro | `#eaeaea` | `--coninsa-gris-claro` |
 
-### Accessibility (contrast against white, WCAG AA needs 4.5 for normal text)
-- Text: **navy `#233782` (10.8:1)** or **teal `#006e69` (6.1:1)** only.
-- Green (2.1), aqua (2.3) and yellow (1.6) are **not** for text on white. Use them for
-  fills, bars, icons, borders, and backgrounds behind **navy** text
-  (navy on green 5.1, on yellow 6.7, on aqua 4.7).
-- White text only on navy or teal.
+## Token model (hybrid, two layers) — `styles/tokens.css`
+- **Layer 1**: the literal brand palette (`--coninsa-azul`).
+- **Layer 2**: roles that reference layer 1 (`--color-primary: var(--coninsa-azul)`).
+- Components use **only layer-2 roles**, never raw hex and never layer 1 directly.
+  Starter file: `assets/tokens.css` (copy to `styles/tokens.css`).
+
+## Contrast (WCAG AA: 4.5:1 for normal text)
+- Text on white: **azul `#233782` (10.8:1)**, **teal `#006e69` (6.1:1)**, rojo `#dd2b43`
+  (4.7:1, errors only).
+- Verde (2.1), teal claro (2.3) and amarillo (1.6) are **never text on white**: use them
+  for fills, bars, icons, borders, or as backgrounds behind azul text.
+- White text only on azul, teal or rojo.
 
 ## Typography
-- Montserrat only (geometric sans-serif). Load from Google Fonts or self-host.
-- Titles: Bold/Black (700–800). Body: Regular (400) or Light (300).
-- Forbidden: serif, script/handwritten, fantasy and condensed fonts.
+- Montserrat only, **self-hosted** in `public/fonts/` with `next/font/local` (no Google
+  Fonts request: simpler CSP, no third-party call).
+- Titles 700/800; body 400/300.
+- Forbidden: serif, script/handwritten and condensed fonts.
 
-## Logos (`assets/`)
-- `coninsa-logo.png` — main logo with "Construimos bienestar". Use on white/light
-  backgrounds; keep clear space around it; never recolor, stretch or rotate.
-- `coninsa-cerradura.png` — the keyhole mark ("cerradura"), for favicons, avatars and
-  small spaces. (Extracted from the PDF at low resolution: ask marketing for SVG
-  versions before production.)
-- `coninsa-slogan.png` — "Juntos Construimos bienestar", for footers and closings.
+## Logos (`assets/`, copy to `public/`)
+- `coninsa-logo.png` — main logo. `coninsa-cerradura.png` — isotype (keyhole).
+  `coninsa-slogan.png` — closing "Juntos Construimos bienestar".
+- Use the official files; never recolor, stretch, rotate or redraw them. The PNGs here
+  were extracted from a PDF at low resolution: request official SVGs for production.
 
-## Tone (UI copy, reports, emails — in Spanish)
-Close, human, honest and always optimistic ("cercana, humana, honesta y siempre
-optimista"). Use "tú" or a warm neutral voice, positive phrasing in errors:
-"No pudimos cargar los clientes. Intenta de nuevo en un momento." rather than
-"Error 500".
+## Tone (UI copy, in Spanish of Colombia)
+Close, human, honest and always optimistic; clear and direct. Errors say what happened
+and what to do: "No pudimos cargar los clientes. Intenta de nuevo en un momento."
+Closing line where it fits: «Juntos Construimos bienestar».
+
+## Charts
+- Series order: azul, verde, teal, amarillo, teal claro, then gris.
+- One highlighted series: azul; the rest gris. Sequential: gris claro → teal claro → teal.
+- Labels and axes azul, gridlines gris claro, Montserrat.
+- No chart library is in the standard: simple charts in SVG/CSS; a library needs ADR + TPI.
 
 ## Presentations
-Anything structured as slides goes on the **corporate PowerPoint template**. Ask
-Mauricio for the `.potx`/`.pptx` template file; do not invent a layout.
-
-## Charts and dashboards
-- Categorical order: navy, green, teal, yellow, aqua, then gray `#d1d3d4`.
-- Single-series emphasis: navy for the highlight, gray for the rest.
-- Sequential (low → high): `#eaeaea → #33bea6 → #006e69`.
-- Axis/labels navy, gridlines `#eaeaea`, background white, Montserrat.
-- Vue/CSS: import `assets/tokens.css`. Python: `plt.style.use("<path>/coninsa.mplstyle")`.
+Slides use the corporate PowerPoint template (ask Mauricio for the file).

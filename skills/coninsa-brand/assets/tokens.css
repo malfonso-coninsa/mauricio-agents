@@ -1,42 +1,79 @@
-/* Coninsa design tokens — from "Manual de Marca uso IA".
-   Import once in main.ts: import "@/assets/coninsa-tokens.css"; */
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;800&display=swap");
+/*
+ * Coninsa design tokens — hybrid model (Web Application Standard v1.5).
+ * Copy to styles/tokens.css and import once in app/layout.tsx.
+ * Components use ONLY layer-2 roles (--color-*, --space-*, --radius-*), never raw hex.
+ * Montserrat is loaded with next/font/local from public/fonts and exposed as
+ * --font-montserrat on <html>.
+ */
 
 :root {
-  /* Primary */
-  --coninsa-green: #80c342;
-  --coninsa-navy: #233782;
+  /* ---------- Layer 1: brand palette (literal values) ---------- */
+  --coninsa-verde: #80c342;
+  --coninsa-azul: #233782;
   --coninsa-teal: #006e69;
-  /* Secondary */
-  --coninsa-aqua: #33bea6;
-  --coninsa-yellow: #ffc30f;
-  /* Backgrounds */
-  --coninsa-bg: #ffffff;
-  --coninsa-gray: #d1d3d4;
-  --coninsa-light: #eaeaea;
+  --coninsa-teal-claro: #33bea6;
+  --coninsa-amarillo: #ffc30f;
+  --coninsa-rojo: #dd2b43;
+  --coninsa-blanco: #ffffff;
+  --coninsa-gris: #d1d3d4;
+  --coninsa-gris-claro: #eaeaea;
 
-  /* Semantic (text only in navy/teal: green, aqua, yellow fail contrast on white) */
-  --color-text: var(--coninsa-navy);
+  /* ---------- Layer 2: roles (what components use) ---------- */
+  /* Text: only azul/teal on white meet WCAG AA. */
+  --color-text: var(--coninsa-azul);
   --color-text-muted: var(--coninsa-teal);
-  --color-accent: var(--coninsa-green);
-  --color-surface: var(--coninsa-bg);
-  --color-surface-alt: var(--coninsa-light);
-  --color-border: var(--coninsa-gray);
+  --color-text-on-primary: var(--coninsa-blanco);
+
+  --color-primary: var(--coninsa-azul);
+  --color-secondary: var(--coninsa-teal);
+  --color-accent: var(--coninsa-verde); /* fills, icons, borders — never text on white */
+  --color-highlight: var(--coninsa-amarillo); /* backgrounds behind azul text */
+
+  --color-surface: var(--coninsa-blanco);
+  --color-surface-alt: var(--coninsa-gris-claro);
+  --color-border: var(--coninsa-gris);
+
+  --color-error: var(--coninsa-rojo);
+  --color-success: var(--coninsa-teal);
+  --color-focus: var(--coninsa-teal-claro);
 
   /* Chart series, in order */
-  --chart-1: var(--coninsa-navy);
-  --chart-2: var(--coninsa-green);
+  --chart-1: var(--coninsa-azul);
+  --chart-2: var(--coninsa-verde);
   --chart-3: var(--coninsa-teal);
-  --chart-4: var(--coninsa-yellow);
-  --chart-5: var(--coninsa-aqua);
-  --chart-6: var(--coninsa-gray);
+  --chart-4: var(--coninsa-amarillo);
+  --chart-5: var(--coninsa-teal-claro);
+  --chart-muted: var(--coninsa-gris);
 
   /* Typography */
-  --font-family: "Montserrat", system-ui, sans-serif;
+  --font-family: var(--font-montserrat), system-ui, sans-serif;
   --font-weight-title: 800;
   --font-weight-subtitle: 700;
   --font-weight-body: 400;
   --font-weight-light: 300;
+
+  /* Spacing (4px base) and shape */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Motion (micro-interactions; see camilin-frontend design-stack.md) */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
 }
 
 body {
@@ -44,14 +81,4 @@ body {
   font-weight: var(--font-weight-body);
   color: var(--color-text);
   background: var(--color-surface);
-}
-
-h1,
-h2 {
-  font-weight: var(--font-weight-title);
-}
-
-h3,
-h4 {
-  font-weight: var(--font-weight-subtitle);
 }

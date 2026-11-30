@@ -1,69 +1,77 @@
 ---
 name: tdd-edge-cases
-description: Test-first workflow for pytest and Vitest that makes the edge cases visible to Mauricio. Use whenever you implement or change behaviour, before writing the implementation, and when writing the "Edge cases covered" part of a PR.
+description: Test-first workflow with Vitest that makes edge cases visible and turns tests into Coninsa QA evidence — the edge-case table, the route × role authorization matrix, and checklists for validation, auth, data, external APIs, Gemini and UI states. Use before implementing or changing behaviour, and when writing the PR's edge-case and QA sections.
 ---
 
 # Test first, with the edge cases on the table
 
-The goal is not more commits. The goal is that Mauricio can see, in the tests and in the
-PR, **which situations the code was designed to survive**.
+The goal is not more commits. The goal is that Mauricio sees **which situations the code
+was designed to survive**, and that every test becomes a row of the QA evidence Coninsa
+needs before deploy.
 
 ## Workflow
-1. Read the task. Copy its "edge cases to test first" list.
-2. Complete the list with the checklist below. Write it as a short table at the top of
-   your work (and later in the PR):
+1. Copy the task's "edge cases to test first" and complete them with the checklist below.
+2. Write the table (it goes in the PR and, after merge, in the QA evidence note):
 
-   | # | Case | Why it matters | Test |
-   |---|------|----------------|------|
-   | 1 | Anonymous user | Endpoint must not leak data | `test_status_requires_auth` |
+   | # | Case | Role | Why it matters | Test | Expected |
+   |---|------|------|----------------|------|----------|
+   | 1 | `consulta` exports customers | consulta | read-only role must not export | `tests/authz.test.ts` | 403 |
 
-3. Write the tests. Run them and confirm they **fail for the right reason** (missing
-   behaviour, not an import error).
-4. Implement the minimum to make them pass. Refactor with the tests green.
-5. One commit with tests + code. In the PR, paste the table.
+3. Write the tests. Run `npx vitest run` and confirm they **fail for the right reason**
+   (missing behaviour, not an import error).
+4. Implement the minimum to pass; refactor with tests green.
+5. One commit with tests + code. Paste the table and the vitest summary in the PR.
 
-## Edge case checklist (pick what applies)
+## The route × role matrix (required by the standard)
+Every protected route and Server Action, with every role, allowed **and** denied:
+```ts filename="tests/authz.test.ts" title="route × role matrix"
+import { describe, expect, it } from "vitest";
+import { canAccess } from "@/lib/authz";
 
-**Inputs**
-- Empty, `None`/`null`, whitespace-only strings, very long strings
-- Zero, negative, decimals, numbers as strings (`"123"`), leading zeros in IDs
-- Duplicates, wrong types, unknown fields, missing required fields
-- Dates: timezone boundaries (midnight in `America/Bogota` vs UTC), DST in other zones,
-  end of month, leap years
+// ----------------------------------------------------------------------
+// 1. ROUTE × ROLE MATRIX
+// ----------------------------------------------------------------------
+const matrix = [
+  { route: "/admin/usuarios", admin: true, gestor: false, consulta: false },
+  { route: "/clientes", admin: true, gestor: true, consulta: true },
+  { route: "/clientes/exportar", admin: true, gestor: true, consulta: false },
+] as const;
 
-**Permissions and security**
-- Anonymous, authenticated, owner vs other user, staff/superuser
-- Expired / tampered token, missing `Authorization` header
-- Trying to read or edit another user's object by changing the ID (IDOR)
+describe.each(matrix)("$route", (row) => {
+  it.each(["admin", "gestor", "consulta"] as const)("role %s", (role) => {
+    expect(canAccess(role, row.route)).toBe(row[role]);
+  });
+});
 
-**State and concurrency**
-- Doing the same action twice (idempotency), two requests at the same time
-- Object deleted between read and write, transaction rollback on error
+it("should deny an unknown route by default", () => {
+  expect(canAccess("admin", "/nueva-ruta-sin-regla")).toBe(false);
+});
+```
 
-**External APIs (ERP, OAuth, payments)**
-- Timeout, connection error, 401/403 (bad credentials), 404, 429 (rate limit), 5xx
-- Response with missing fields, extra fields, empty list, pagination
-- Never call the real API in tests: mock it (`unittest.mock.patch`, `responses`, or
-  `vi.mock`).
+## Edge-case checklist (pick what applies)
+**Inputs (Zod)**: empty, `null`, whitespace, very long strings; numbers as strings, zero,
+negatives; ID numbers with leading zeros; unknown fields; dates around midnight in
+`America/Bogota`, end of month.
 
-**Data (pandas / dbt)**
-- Empty DataFrame, nulls in key columns, duplicated keys, wrong dtypes, encoding
-  (tildes, ñ), mixed date formats
+**Auth and authorization**: no session (401), wrong role (403), expired or tampered
+cookie, changing an id in the URL to reach another record (IDOR), unknown route (deny).
 
-**Frontend**
-- Loading, empty, error and success states each render something sensible
-- Double click on submit, navigation while a request is pending
-- Long text in Spanish, missing translation key, small screen
+**Data**: record not found, duplicates, two writes at once, transaction rollback, empty
+results, pagination edges.
 
-## pytest tips
-- Test module docstring + numbered section banners (see `mauricio-conventions`).
-- Factory fixtures, `@pytest.mark.parametrize` for permission matrices.
-- `@pytest.mark.django_db` only where the DB is needed.
-- Name tests after the behaviour: `test_sync_skips_customers_without_document_id`.
+**External APIs (CBR, Alianza, Cogi, warehouse)**: timeout, network error, 401/403,
+404, 429, 5xx, missing fields, extra fields, empty list. Never call real services.
+
+**Gemini**: valid JSON, invalid JSON, extra fields, 429, prompt contains no personal
+data (assert on the prompt you build).
+
+**Logger**: sensitive fields are masked (`[REDACTED]`).
+
+**UI**: loading, empty, error, success; double submit; long Spanish text; keyboard only;
+reduced motion.
 
 ## Vitest tips
-- Component: `mount` + `createTestingPinia({ createSpy: vi.fn })`, assert on what the
-  user sees (`wrapper.text()`, roles), not on internals.
-- Store: `setActivePinia(createPinia())` in `beforeEach`, `vi.mock("@/services/api")`.
-- Async: `await flushPromises()` after triggering requests.
-- See the `camilin-frontend` skill, `references/vitest-guide.md`.
+- `vi.mock("server-only", () => ({}))` when testing `lib/` modules.
+- Mock network with `vi.stubGlobal("fetch", vi.fn())`; restore with `vi.unstubAllGlobals()`.
+- Name tests after behaviour: `should deny export for consulta`.
+- Database tests run against the local Docker database, never a shared one.

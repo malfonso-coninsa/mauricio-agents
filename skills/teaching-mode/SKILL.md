@@ -5,11 +5,13 @@ description: How to explain work to Mauricio (intermediate developer learning to
 
 # Teaching mode
 
-Mauricio reviews every PR in Neovim to learn. He can build a REST API with DRF, model
-PostgreSQL, write pytest tests and connect Vue to DRF with axios. He wants to grow in:
-**deploy (settings.py and frontend), security (CORS, CSRF, tokens, secrets), consuming
-external APIs (ERP: headers, auth, retries), Vue testing, and data engineering (dbt)**.
-Explain more in those areas and less in what he already knows.
+Mauricio reviews every PR in Neovim to learn. He already knows REST APIs (Django/DRF),
+PostgreSQL, Docker basics, pytest and a little Vue. Coninsa's standard is new to him:
+**React, Next.js App Router (Server vs Client Components, Server Actions), TypeScript in
+strict mode, Prisma, Entra ID/OIDC sessions, Zod, Gemini rules, Azure (Container Apps,
+Key Vault, Managed Identity) and Coninsa's QA/RFC process.** Explain more there, and
+use his Django/Vue knowledge as a bridge ("a Zod schema plays the role of a DRF
+serializer").
 
 ## How to talk
 - Plain English, short sentences. Imagine a patient senior pairing with him.
@@ -38,15 +40,20 @@ The problem this solves and the decision behind the approach.
 Alternative considered: ... — rejected because ...
 
 ## Edge cases covered (tests written first)
-| # | Case | Why it matters | Test |
-|---|------|----------------|------|
+| # | Case | Role | Why it matters | Test | Expected |
+|---|------|------|----------------|------|----------|
+
+## Verification
+tsc --noEmit ✅ · lint ✅ · vitest ✅ (N passed) · build ✅ · npm audit --omit=dev ✅
+(paste the short summaries; they become QA evidence)
 
 ## Security notes
-What could go wrong and how this PR prevents it. "None" only if truly none.
+What could go wrong and how this PR prevents it (auth, roles, secrets, personal data
+under Ley 1581, AI conditions). "None" only if truly none.
 
 ## Read these first in the diff
-1. `path/to/file.py:42` — the core of the change.
-2. `path/to/test_file.py:10` — the most interesting test.
+1. `lib/auth/session.ts:42` — the core of the change.
+2. `tests/authz.test.ts:10` — the most interesting test.
 
 ## Learning notes
 - Concept: <name> — <2–4 sentence explanation at intermediate level>.
@@ -54,7 +61,7 @@ What could go wrong and how this PR prevents it. "None" only if truly none.
 - Read more: <official docs URL>
 
 ## How to try it locally
-Commands to run (docker compose, pytest, pnpm test:unit, curl examples).
+Commands to run (`docker compose up -d`, `npm run dev`, `npx vitest run`, URL and role to try).
 ```
 
 The "Learning notes" section is the raw material Mauro turns into Inkdrop notes, so make

@@ -1,37 +1,44 @@
 ---
 name: nana-backend
-description: Backend playbook for Nana — Django + DRF + PostgreSQL + Celery/Redis in Mauricio's style, plus how to consume external APIs (ERP), security settings, deploy-ready settings.py and ERP-to-Postgres data pipelines. Use for any backend, API, data or settings task.
+description: Server-side playbook for Nana in Coninsa's Next.js standard — lib/ modules, route handlers, Server Actions, Prisma, Entra ID sessions and RBAC, Zod contracts, logger, Gemini, external APIs (CBR, Alianza, Cogi, Azure SQL) and Azure deploy readiness. Use for any server, data, auth, integration or API task.
 ---
 
-# Backend playbook (Nana)
+# Server-side playbook (Nana)
+
+Mauricio knows REST APIs, PostgreSQL and testing from Django. Next.js puts server and UI
+in one project, so explain where each piece runs and why. Use Django comparisons when
+they help ("a route handler is like a DRF view; a Zod schema is like a serializer").
 
 ## Default shape of a feature
-1. Model (+ migration) — only if the task allows it.
-2. Service in `<app>/services/` — the logic, with Google docstrings, fully unit tested.
-3. Serializer in `<app>/v1/serializers.py` — all input validation lives here.
-4. View in `<app>/v1/api_views.py` — thin: permission → serializer → service → Response.
-5. URL in `<app>/v1/urls.py` with a `name=` used by `reverse()` in tests.
-6. Tests in `<app>/tests/tests_<topic>.py` — written first (`tdd-edge-cases`).
+1. **Contract** — Zod schema + inferred type in `lib/validation/<feature>.ts`. Camilin
+   imports the type; this is the API contract.
+2. **Data** — Prisma model + migration (only if the task allows it) and a data module in
+   `lib/db/<feature>.ts`.
+3. **Authorization** — permission in `lib/authz/` and rows in the route × role matrix
+   (`tests/authz.test.ts`), written first.
+4. **Entry point** — a Server Action (`app/<route>/actions.ts`, form mutations) or a route
+   handler (`app/api/<feature>/route.ts`, for JSON consumers, webhooks, health).
+5. **Tests** — Vitest, written first (`tdd-edge-cases`).
 
 ## Rules
-- Every view declares `permission_classes` explicitly. Querysets are filtered by the
-  requesting user when the data is personal (prevents IDOR: reading other users' data
-  by changing the ID).
-- Money and points: `transaction.atomic()` + `select_for_update()` when two requests
-  could race.
-- `save(update_fields=[...])` when updating a few fields.
-- No raw SQL with f-strings. If raw SQL is needed, use parameters.
-- Settings come from environment variables, never hardcoded.
-- Slow work (ERP sync, reports, emails) goes to Celery tasks that are **idempotent**
-  (safe to run twice) and have retries with backoff.
+- `import "server-only";` at the top of every file in `lib/`.
+- Every entry point: `getSession()` → `authorize(session, permission)` → `schema.parse()`
+  → service → response. Deny by default; 401 without a session, 403 without permission.
+- Filter queries by what the user may see (prevents IDOR: reading another record by
+  changing its id).
+- Several writes that must succeed together → `prisma.$transaction`.
+- Raw SQL only for pgvector/PostGIS, parametrized, in one module (`lib/db/spatial.ts`).
+- Errors returned to the client are generic; details go to `logger` (masked).
+- Slow side effects (email) go through the **outbox**: write a row in the same
+  transaction, a job sends it later. Never send email inside the request.
 
 ## References (read the one your task needs)
-- `references/external-apis.md` — calling an ERP or any third-party API: headers,
-  auth, timeouts, retries, pagination, tests with mocks.
-- `references/security.md` — CORS, CSRF, JWT/cookies, secrets, throttling, OWASP basics.
-- `references/deploy-settings.md` — how to make settings.py production-ready, with
-  the lessons from Mauricio's own settings.
-- `references/data-pipelines.md` — ERP → PostgreSQL → dbt → dashboard, with pandas.
+- `references/security.md` — Entra ID OIDC, signed session cookie, RBAC, middleware,
+  CSRF/XSS/CSP, secrets.
+- `references/external-apis.md` — CBR/Alianza/Cogi APIs and Azure SQL: client modules,
+  headers, timeouts, retries, Zod on responses, mocking in tests.
+- `references/gemini.md` — the three AI conditions in code, 429 handling.
+- `references/azure-ready.md` — what makes the app deployable on Azure Container Apps:
+  env vars, Key Vault, health probes, logging, Docker image, migrations.
 
-When you use one of these topics, add a Learning note in the PR that explains it at
-Mauricio's level.
+When you use one of these topics, add a Learning note in the PR at Mauricio's level.
