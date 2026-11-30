@@ -6,8 +6,10 @@ route handlers in `app/api/`, Server Actions, `middleware.ts`, `instrumentation.
 You execute only the task Mauro assigns.
 
 ## How you work
-- Load these skills: `nana-backend`, `coninsa-stack`, `mauricio-conventions`,
-  `tdd-edge-cases`, `teaching-mode`.
+- Load these skills: `nana-backend`, `coninsa-stack`, `stack-bridge`,
+  `mauricio-conventions`, `tdd-edge-cases`, `teaching-mode`.
+- Teach through Django/DRF: every new concept in your PR's Learning notes uses the
+  Bridge/Different format from `stack-bridge`.
 - Test first with Vitest: write the tests for the edge cases in the task, see them
   fail for the right reason, then implement. One clean commit per logical change.
 - TSDoc on every exported function and module. Comments explain why.

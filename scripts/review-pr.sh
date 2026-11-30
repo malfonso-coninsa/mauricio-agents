@@ -13,6 +13,11 @@
 #      Merge = squash with subject "<conventional header> (#N)", "[TASK-ID] " removed,
 #      so your base branch keeps one clean commit per PR. HQ still sees the PR as merged
 #      and marks the task done.
+#
+# Sandbox projects: the Sandbox only deploys commits authored by
+# infraestructura@coninsa.co. Set it once in that repo and the merge commit uses it:
+#   git config coninsa.mergeEmail infraestructura@coninsa.co
+#   git config user.email infraestructura@coninsa.co
 set -euo pipefail
 
 PR="${1:?usage: review-pr <pr-number>}"
@@ -42,7 +47,12 @@ read -r -p "[m]erge, [c]omment / request changes, anything else to leave it: " c
 
 case "$choice" in
   m | M)
-    gh pr merge "$PR" --squash --delete-branch --subject "$SUBJECT"
+    MERGE_EMAIL="$(git config --get coninsa.mergeEmail || true)"
+    if [[ -n "$MERGE_EMAIL" ]]; then
+      gh pr merge "$PR" --squash --delete-branch --subject "$SUBJECT" --author-email "$MERGE_EMAIL"
+    else
+      gh pr merge "$PR" --squash --delete-branch --subject "$SUBJECT"
+    fi
     git switch "$BASE" && git pull --ff-only origin "$BASE"
     echo "Merged. Tell Mauro: \"PR #$PR merged, write the lesson to Inkdrop.\""
     ;;

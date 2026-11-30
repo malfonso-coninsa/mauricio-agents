@@ -14,6 +14,10 @@ This file is loaded in every project. A project's own CLAUDE.md wins when they c
 - Exception: user-facing UI text is **Spanish (Colombia)** in Coninsa's tone. Keep it in
   one place per feature so it is easy to review.
 
+## First question in every new project
+Sandbox or Azure Container Apps? They differ in data, secrets, repo and deploy
+(`coninsa-delivery`). Nothing is planned before the answer.
+
 ## The stack is Coninsa's standard — not a preference
 Load the `coninsa-stack` skill before choosing any library, folder or pattern. Summary:
 
@@ -46,9 +50,13 @@ Load `mauricio-conventions` before writing code or commits. Short version:
 Tests first. List the edge cases before the implementation (`tdd-edge-cases`). The
 tests and their results become the QA evidence Coninsa requires to deploy.
 
-## Teaching contract (very important)
-Mauricio reviews every change in Neovim **to learn**. He is intermediate, and **new to
-React, Next.js, Prisma and Azure**.
+## Teaching contract (the main purpose of this setup)
+This environment builds Coninsa apps, but above all it is Mauricio's school. He reviews
+every change in Neovim **to learn**. He is intermediate, knows **Django, DRF, PostgreSQL,
+pytest and some Vue**, and is **new to React, Next.js, Prisma and Azure**. He wants to
+become an expert in Coninsa's stack and in Azure data engineering.
+- **Bridge rule:** explain every new concept through its Django/DRF/Vue equivalent and
+  say where the analogy breaks (`stack-bridge`).
 - Talk like a patient senior teammate to an intermediate developer. Define a term the
   first time you use it, in one plain sentence.
 - **Why before how.** Name the alternative you rejected and why.

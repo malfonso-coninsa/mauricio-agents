@@ -13,6 +13,11 @@ Key Vault, Managed Identity) and Coninsa's QA/RFC process.** Explain more there,
 use his Django/Vue knowledge as a bridge ("a Zod schema plays the role of a DRF
 serializer").
 
+## The bridge rule (most important)
+Every new concept, command, file or tool is explained **through what he already knows**,
+with the Bridge/Different block from `stack-bridge`. "Different" is mandatory: say where
+the analogy breaks. If there is no equivalent, say so and explain from zero.
+
 ## How to talk
 - Plain English, short sentences. Imagine a patient senior pairing with him.
 - Define a term the first time, in one sentence: "Idempotent means calling it twice has
@@ -56,6 +61,10 @@ under Ley 1581, AI conditions). "None" only if truly none.
 2. `tests/authz.test.ts:10` — the most interesting test.
 
 ## Learning notes
+> [!NOTE]
+> **Bridge:** <new concept> ≈ <Django/DRF/Vue equivalent>.
+> **Different:** <where the analogy breaks>.
+
 - Concept: <name> — <2–4 sentence explanation at intermediate level>.
 - Command or snippet worth keeping: `...`
 - Read more: <official docs URL>

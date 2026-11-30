@@ -27,6 +27,7 @@ This skill adds **where notes go, the teaching style, and the project lifecycle*
 | ADR | `Coninsa/04_Binnacle/<project>` | What did we decide and why? |
 | Board log / incident | `Coninsa/04_Binnacle/<project>` | What happened? |
 | Lesson | `Coninsa/02_Projects/<project>` | How does X work? (reusable knowledge) |
+| **Stack bridge** (one living note for all projects) | `Coninsa/02_Projects` | What is X in Django/DRF/Vue terms, and where does the analogy break? |
 | Project report + RFC draft | `Coninsa/04_Binnacle/<project>` | The whole story and the Change Committee request. Exported at delivery. |
 
 Rule of thumb: **02_Projects = what Mauricio learned; 04_Binnacle = what the project
@@ -85,6 +86,12 @@ Flows, sequences and architecture go in a ` ```mermaid ` block (follow `mermaid`
    files. The HQ board is the execution; the note is the *why*.
 4. Add a short "What you'll learn in this plan" section with alerts.
 5. Wait for Mauricio's approval, then create the HQ board.
+
+### Stack bridge note
+One note titled **Stack bridge: Django/DRF/Vue → Coninsa**, a table with columns
+`New concept | Bridge | Different | First seen (project, PR) | Lesson link`. Add a row the
+first time a concept appears in any project (`search-notes` first to avoid duplicates).
+It becomes Mauricio's personal dictionary of the stack.
 
 ### 2. During the work
 - When a PR is merged, tick its phase in the plan's **Status** (`patch-note`), with the

@@ -1,8 +1,10 @@
 # mauricio-agents
 
-My engineering school: me (Mauricio) split into three agents that work in
-[JSM HQ](https://github.com/jsmastery-pro/jsm-hq), building **Coninsa applications on
-Azure** that follow the company's Web Application Development standard (v1.5).
+**My school first, and my Coninsa app factory second.** Me (Mauricio) split into three
+agents that work in [JSM HQ](https://github.com/jsmastery-pro/jsm-hq), building Coninsa
+applications (Sandbox or Azure Container Apps) under the company's Web Application
+Development standard (v1.5), and teaching me every concept through what I already know
+(Django, DRF, Vue).
 
 | Agent | Role | Runs in |
 |---|---|---|
@@ -21,6 +23,7 @@ skills/
   coninsa-stack/          THE LAW: standard v1.5 (libraries, forbidden, structure, verification)
   coninsa-delivery/       QA evidence, docs, TPI/Cybersecurity review, RFC, data sources, Ley 1581
   coninsa-brand/          palette, two-layer tokens.css, Montserrat, logos, tone, charts
+  stack-bridge/           THE SCHOOL: Django/DRF/Vue → Next.js/React/Prisma/Azure, data engineering
   mauricio-conventions/   TSDoc, commits, branches, PRs, SemVer tags
   tdd-edge-cases/         Vitest test-first, route × role matrix, edge-case checklist
   teaching-mode/          how agents explain + PR template (edge cases, verification)
@@ -36,24 +39,6 @@ scripts/
 mcp/inkdrop.md            connect Inkdrop (MCP + official Inkdrop skills)
 ```
 
-## Design skills (third-party, install once, globally)
-
-Camilin's design stack, and who wins when they disagree, is in
-`skills/camilin-frontend/references/design-stack.md`:
-**coninsa-brand > impeccable > make-interfaces-feel-better > GSAP**.
-
-```bash
-cd ~
-npx skills@latest add pbakaus/impeccable --skill impeccable
-npx skills@latest add jakubkrehel/make-interfaces-feel-better
-npx skills@latest add greensock/gsap-skills    # select ONLY: gsap-core, gsap-react,
-                                               # gsap-timeline, gsap-scrolltrigger
-```
-Pick **Claude Code**, scope **Global**, method **Symlink**.
-
-GSAP the *skill* is installed, but GSAP the *npm package* is outside Coninsa's standard:
-it needs an ADR + TPI validation before any project uses it.
-
 ## Why skills are copied into projects
 
 JSM HQ clones **my local repo** into each agent's Docker Sandbox. The sandbox can't see
@@ -67,7 +52,7 @@ my home folder and only gets committed files. So:
 
 ```bash
 ./scripts/install-global.sh          # again whenever a NEW skill folder is added
-# then follow mcp/inkdrop.md and "Design skills" above
+# then follow mcp/inkdrop.md
 ln -s ~/projects/mauricio-agents/scripts/review-pr.sh ~/.local/bin/review-pr
 ```
 
@@ -88,6 +73,7 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
 
 ## Daily flow
 
+0. Mauro asks first: **Sandbox or Azure Container Apps?**
 1. Inkdrop **Implementation plan** note → "fill out [title](inkdrop://note/…)" to Mauro.
    He asks the decisions, lists what must be requested (Entra registration, DB, APIs,
    Gemini key), writes the phases mapped to HQ tasks, and waits for my "ok".
@@ -106,8 +92,12 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
 
 ## Version history
 
+- **v0.4.0** — The school: `stack-bridge` (Bridge/Different format, Django/Vue maps,
+  Azure data engineering), "Sandbox or Azure?" as question zero, Sandbox merge email in
+  `review-pr`. Camilin uses only the Coninsa standard for design (no third-party design
+  or animation skills).
 - **v0.3.0** — Breaking: Coninsa standard (Next.js/React/TS/Prisma/Entra/Gemini/Azure)
-  replaces Django/DRF/Vue/dbt. Adds coninsa-stack, coninsa-delivery and the design stack.
+  replaces Django/DRF/Vue/dbt. Adds coninsa-stack and coninsa-delivery.
   The old skills live in the history: `git show v0.2.0:skills/nana-backend/SKILL.md`.
 - v0.2.0 — Note-driven Inkdrop workflow.
 - v0.1.0 — First team.

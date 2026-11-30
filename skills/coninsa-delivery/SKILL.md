@@ -3,19 +3,30 @@ name: coninsa-delivery
 description: How a Coninsa Azure application goes from local code to production — QA evidence, technical documentation, TPI and Cybersecurity review, the RFC for the Change Committee, data sources and service-desk requests, and Ley 1581 rules. Use when planning a project, closing a board, preparing a delivery, or when a task needs data, credentials or infrastructure.
 ---
 
-# Coninsa delivery process (modality 3: robust apps on Azure)
+# Coninsa delivery process
 
-Coninsa has three ways to ship a solution. This team only builds the third:
+## Question zero: Sandbox or Azure Container Apps?
+Mauro asks this **before anything else** in a new project (Apps Script is out of scope:
+Mauricio handles it himself). The answer changes the stack, the repo and the deploy.
 
-| Modality | For | Not for |
+| | **Sandbox** (`<app>.sandboxconinsa.co`) | **Azure Container Apps** |
 |---|---|---|
-| 1. Sandbox (`*.sandboxconinsa.co`, static HTML via GitHub) | Small internal experiments | Real data, secrets, external connections (public links, no security) |
-| 2. Apps Script / AppSheet | Light automations, dashboards, mini-apps in Google | Customer-facing or robust apps |
-| **3. Azure application** | Robust internal or customer apps | — |
+| Purpose | Experiments and internal improvements | Robust internal or customer-facing apps |
+| Data | Invented only, self-contained in the app | Real data under Ley 1581 controls |
+| Secrets / connections | None: no DB, no APIs, no Entra, no Gemini key | Entra ID, PostgreSQL, CBR/warehouse, Gemini, Key Vault |
+| Access | Anyone with the link (public) | Corporate sign-in (Entra ID, SSO + MFA) |
+| Repo | Org `SandboxConinsa`, name `sandbox-<area>-<app>` | Repo per app (per TPI instructions) |
+| Deploy | Automatic on push to `main` (~5 min) after a one-time service-desk request | Operations via Azure DevOps after QA evidence, TPI + Cybersecurity review and RFC |
+| Commit identity | `infraestructura@coninsa.co` (otherwise the deploy is blocked) | Your normal identity |
+| Stack | Next.js + TS + CSS Modules + tokens, **static parts only** (no `lib/db`, no auth, no secrets) | Full standard (`coninsa-stack`) |
 
-If a request fits modality 1 or 2 better, Mauro says so before planning.
+Sandbox projects keep the standard's code style so they can be promoted later: a Sandbox
+app becomes official only through the Change Committee, and TI redeploys it on Azure.
+If the idea needs real data, real users or any connection, it is **Azure**, not Sandbox.
 
-## The road to production
+Record the answer in the project's CLAUDE.md (`Target: sandbox | azure`).
+
+## The road to production (Azure target)
 ```mermaid
 graph LR
     A[Local dev + TDD] --> B[QA evidence + docs]
