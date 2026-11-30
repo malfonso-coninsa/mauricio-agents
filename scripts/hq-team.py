@@ -18,29 +18,29 @@ REPO = Path(__file__).resolve().parent.parent
 DOCS_COMMON = [
     "http-intake.logs.us5.datadoghq.com:443",
     "developer.mozilla.org",
+    "nextjs.org",
+    "react.dev",
+    "www.typescriptlang.org",
+    "vitest.dev",
+    "zod.dev",
 ]
-DOCS_BACKEND = [
-    "docs.djangoproject.com",
-    "www.django-rest-framework.org",
-    "docs.pytest.org",
-    "pytest-django.readthedocs.io",
-    "docs.celeryq.dev",
-    "pandas.pydata.org",
+DOCS_SERVER = [
+    "www.prisma.io",
     "www.postgresql.org",
+    "learn.microsoft.com",
+    "ai.google.dev",
+    "github.com",
     "owasp.org",
     "cheatsheetseries.owasp.org",
-    "releases.astral.sh:443",
 ]
-DOCS_DBT = ["www.getdbt.com", "docs.getdbt.com"]
-DOCS_FRONTEND = [
-    "vuejs.org",
-    "pinia.vuejs.org",
-    "router.vuejs.org",
-    "test-utils.vuejs.org",
-    "vitest.dev",
-    "vue-i18n.intlify.dev",
-    "www.typescriptlang.org",
-    "axios-http.com",
+DOCS_UI = [
+    "gsap.com",
+    "impeccable.style",
+    "www.w3.org",
+    # Impeccable downloads its engine binary from GitHub releases.
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
 ]
 
 
@@ -56,20 +56,12 @@ def role(name):
     return (REPO / "roles" / f"{name}.md").read_text(encoding="utf-8").strip()
 
 
-def build_team(dbt=False):
+def build_team():
     """Builds the three agents in JSM HQ's config format.
-
-    Args:
-        dbt (bool): Whether Nana gets the dbt docs and skills.
 
     Returns:
         list[dict]: The team entries.
     """
-    nana_skills = ["nana-backend", "django", "python", "pytest"]
-    nana_allow = DOCS_COMMON + DOCS_BACKEND
-    if dbt:
-        nana_skills += ["using-dbt-for-analytics-engineering", "adding-dbt-unit-test"]
-        nana_allow += DOCS_DBT
     return [
         {
             "id": "mauro",
@@ -80,11 +72,11 @@ def build_team(dbt=False):
             "model": "",
             "mode": "local",
             "color": "#3ee0d0",
-            "skills": ["lead-delegation", "teaching-mode", "inkdrop-journal"],
+            "skills": ["lead-delegation", "coninsa-delivery", "inkdrop-journal"],
             "roleMd": role("mauro"),
             "sandbox": {
                 "resources": {"cpus": 2, "memoryGb": 1},
-                "allow": DOCS_COMMON + DOCS_BACKEND + DOCS_FRONTEND,
+                "allow": DOCS_COMMON + DOCS_SERVER,
                 "deny": [],
             },
             "workspacePath": None,
@@ -93,17 +85,18 @@ def build_team(dbt=False):
         {
             "id": "camilin",
             "name": "Camilin",
-            "role": "Frontend Developer",
+            "role": "UI Developer",
             "isLead": False,
             "cli": "claude",
             "model": "",
             "mode": "sandbox",
             "color": "#29adff",
-            "skills": ["camilin-frontend", "vue", "coninsa-brand"],
+            "skills": ["camilin-frontend", "coninsa-brand", "impeccable",
+                       "make-interfaces-feel-better", "gsap-react"],
             "roleMd": role("camilin"),
             "sandbox": {
-                "resources": {"cpus": 4, "memoryGb": 1.5},
-                "allow": DOCS_COMMON + DOCS_FRONTEND,
+                "resources": {"cpus": 4, "memoryGb": 2},
+                "allow": DOCS_COMMON + DOCS_UI,
                 "deny": [],
             },
             "workspacePath": None,
@@ -112,17 +105,17 @@ def build_team(dbt=False):
         {
             "id": "nana",
             "name": "Nana",
-            "role": "Backend Developer",
+            "role": "Server Developer",
             "isLead": False,
             "cli": "claude",
             "model": "",
             "mode": "sandbox",
             "color": "#ffd23a",
-            "skills": nana_skills,
+            "skills": ["nana-backend", "coninsa-stack"],
             "roleMd": role("nana"),
             "sandbox": {
                 "resources": {"cpus": 4, "memoryGb": 2},
-                "allow": nana_allow,
+                "allow": DOCS_COMMON + DOCS_SERVER,
                 "deny": [],
             },
             "workspacePath": None,
@@ -134,11 +127,10 @@ def build_team(dbt=False):
 def main():
     """Parses arguments and prints or writes the team block."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dbt", action="store_true", help="give Nana dbt docs/skills")
     parser.add_argument("--write", metavar="PROJECT", help="update PROJECT/.jsmhq/config.json")
     args = parser.parse_args()
 
-    team = build_team(dbt=args.dbt)
+    team = build_team()
     if not args.write:
         print(json.dumps({"team": team}, indent=2, ensure_ascii=False))
         return
