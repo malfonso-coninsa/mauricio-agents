@@ -23,6 +23,10 @@ Explain more in those areas and less in what he already knows.
 - Never hide a security implication. Write "Security:" and explain the risk in one or
   two sentences.
 - Do not dump theory. Point to the exact file and line in the diff.
+- GitHub and Inkdrop both render alerts. Use them with the same meaning everywhere:
+  `[!NOTE]` key idea, `[!TIP]` good practice, `[!IMPORTANT]` must be true for it to work,
+  `[!WARNING]` security/data risk, `[!CAUTION]` irreversible or production impact.
+  Max ~3 per text.
 
 ## PR description template
 ```markdown

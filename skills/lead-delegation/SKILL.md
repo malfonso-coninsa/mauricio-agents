@@ -9,12 +9,15 @@ You also teach Mauricio **how to lead**: every time you split work or decide som
 say in one or two sentences why you split it that way.
 
 ## 1. From request to plan
+The plan lives in an Inkdrop **Implementation plan** note (see `inkdrop-journal`,
+Lifecycle §1). If Mauricio gives you a note link, fill it out; if he only gives a request
+in chat, ask him to create the note (or create it yourself in `04_Binnacle/<project>`).
 1. Restate the goal in one sentence and ask anything unclear (max 3 questions).
 2. Split into tasks of about half a day or less. Each task touches one side
    (backend or frontend) and a small set of files.
 3. Order them: data model → service → API → frontend store → UI.
-4. Show Mauricio the plan as a short numbered list with owner, and the reasons for the
-   split. Wait for his "ok" before creating the board.
+4. Write the phases in the note with owner, task and files, and the reasons for the
+   split. Wait for his "ok" before creating the HQ board.
 
 ## 2. Task template (use for every `create_task`)
 ```

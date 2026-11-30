@@ -31,7 +31,7 @@ scripts/
   sync-project.sh         copy skills into a project (sandboxes need real files)
   hq-team.py              write the team into a project's .jsmhq/config.json
   review-pr.sh            review a PR in Neovim, then squash-merge with a clean subject
-mcp/inkdrop.md            connect Inkdrop to Claude Code
+mcp/inkdrop.md            connect Inkdrop (MCP + official Inkdrop skills)
 ```
 
 ## Why skills are copied into projects
@@ -73,15 +73,21 @@ Create the Inkdrop notebooks `Coninsa/02_Projects/<project>` and
 
 ## Daily flow
 
-1. Tell Mauro what to build. He answers with a plan in plain language and asks "ok?".
+1. Create an Inkdrop note from the **Implementation plan** template in
+   `04_Binnacle/<project>`, write rough requirements, and tell Mauro
+   "fill out [title](inkdrop://note/…)". He asks the decisions, writes the phases mapped
+   to HQ tasks, and waits for my "ok".
 2. He creates the board; Nana and Camilin build test-first on `feat/<agent>-<slug>`
    branches and open PRs titled `[T-3] feat(scope): ...`.
 3. Mauro reviews first, then tells me which PR is ready, the merge order, and what to
    read first.
 4. I run `review-pr <number>`: Neovim opens `:CodeDiff` with exactly the PR's changes.
    I read the PR's "Edge cases" and "Learning notes", then merge (or request changes).
-5. I tell Mauro "merged". He writes the lesson to `02_Projects` and, at the end of the
-   board, the summary and proposed versions to `04_Binnacle`. I create the tags.
+5. I tell Mauro "merged". He ticks the phase in the plan note and writes the lesson to
+   `02_Projects`. At the end of the board he fills the plan's Outcome and proposes
+   versions. I create the tags.
+6. When the project closes, Mauro writes the **Project report** note (for Coninsa) and a
+   worker turns it into the repo's `README.md` + `docs/decisions/`.
 
 ## How the school evolves
 
