@@ -46,21 +46,21 @@ echo "  $SUBJECT"
 read -r -p "[m]erge, [c]omment / request changes, anything else to leave it: " choice
 
 case "$choice" in
-  m | M)
-    MERGE_EMAIL="$(git config --get coninsa.mergeEmail || true)"
-    if [[ -n "$MERGE_EMAIL" ]]; then
-      gh pr merge "$PR" --squash --delete-branch --subject "$SUBJECT" --author-email "$MERGE_EMAIL"
-    else
-      gh pr merge "$PR" --squash --delete-branch --subject "$SUBJECT"
-    fi
-    git switch "$BASE" && git pull --ff-only origin "$BASE"
-    echo "Merged. Tell Mauro: \"PR #$PR merged, write the lesson to Inkdrop.\""
-    ;;
-  c | C)
-    gh pr review "$PR" --request-changes
-    echo "Your review comments go back to the author through HQ."
-    ;;
-  *)
-    echo "Left PR #$PR open."
-    ;;
+m | M)
+  MERGE_EMAIL="$(git config --get coninsa.mergeEmail || true)"
+  if [[ -n "$MERGE_EMAIL" ]]; then
+    gh pr merge "$PR" --squash --delete-branch --subject "$SUBJECT" --author-email "$MERGE_EMAIL" --body ""
+  else
+    gh pr merge "$PR" --squash --delete-branch --subject "$SUBJECT"
+  fi
+  git switch "$BASE" && git pull --ff-only origin "$BASE"
+  echo "Merged. Tell Mauro: \"PR #$PR merged, write the lesson to Inkdrop.\""
+  ;;
+c | C)
+  gh pr review "$PR" --request-changes
+  echo "Your review comments go back to the author through HQ."
+  ;;
+*)
+  echo "Left PR #$PR open."
+  ;;
 esac
