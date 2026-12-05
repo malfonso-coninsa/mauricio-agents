@@ -64,7 +64,7 @@ def build_team():
             "model": "",
             "mode": "local",
             "color": "#3ee0d0",
-            "skills": ["lead-delegation", "coninsa-delivery", "stack-bridge", "inkdrop-journal"],
+            "skills": ["lead-delegation", "coninsa-delivery", "qa-docs", "inkdrop-journal"],
             "roleMd": role("mauro"),
             "sandbox": {
                 "resources": {"cpus": 2, "memoryGb": 1},
@@ -83,7 +83,7 @@ def build_team():
             "model": "",
             "mode": "sandbox",
             "color": "#29adff",
-            "skills": ["camilin-frontend", "coninsa-brand", "stack-bridge"],
+            "skills": ["camilin-frontend", "coninsa-brand", "qa-docs"],
             "roleMd": role("camilin"),
             "sandbox": {
                 "resources": {"cpus": 4, "memoryGb": 2},
@@ -102,7 +102,7 @@ def build_team():
             "model": "",
             "mode": "sandbox",
             "color": "#ffd23a",
-            "skills": ["nana-backend", "coninsa-stack", "stack-bridge"],
+            "skills": ["nana-backend", "coninsa-stack", "qa-docs"],
             "roleMd": role("nana"),
             "sandbox": {
                 "resources": {"cpus": 4, "memoryGb": 2},

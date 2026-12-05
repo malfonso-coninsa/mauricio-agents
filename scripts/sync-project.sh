@@ -12,7 +12,7 @@
 # Usage:
 #   scripts/sync-project.sh <project-path>
 #
-# Every project gets the same team skills: the Coninsa standard and Mauricio's school.
+# Every project gets the same team skills: the Coninsa standard, conventions and QA.
 # No third-party design or animation skills: Coninsa's standard is the only design source.
 set -euo pipefail
 
@@ -22,8 +22,8 @@ PROJECT="$(cd "$PROJECT" && pwd)"
 shift
 
 # Team skills that live in this repo.
-OWN=(coninsa-stack coninsa-brand coninsa-delivery stack-bridge mauricio-conventions
-  tdd-edge-cases teaching-mode lead-delegation nana-backend camilin-frontend)
+OWN=(coninsa-stack coninsa-brand coninsa-delivery qa-docs mauricio-conventions
+  tdd-edge-cases lead-delegation nana-backend camilin-frontend)
 for flag in "$@"; do
   case "$flag" in
     --coninsa) ;; # kept for compatibility: Coninsa skills are always included now

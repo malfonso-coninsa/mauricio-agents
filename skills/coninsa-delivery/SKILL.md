@@ -37,25 +37,19 @@ graph LR
 ```
 1. **Local development.** Everything runs on Mauricio's machine (Docker, WSL 2). No
    secrets are needed to review the code; real values live only in `.env.local`.
-2. **QA evidence** (Mauricio delivers it). Functional test cases, edge cases and their
-   results — built continuously from the TDD tests (see below).
+2. **QA evidence** (Mauricio delivers it): the release QA report from `docs/qa/`.
 3. **TPI review** of the code against `coninsa-stack`.
 4. **Cybersecurity review.**
 5. **RFC** to the Change Committee (sent the **last business Friday of each month**).
 6. **Operations** deploys to Azure with Azure DevOps. A staging environment is planned.
 
 ## QA evidence — built as we go, never at the end
-For each feature, Mauro keeps a **QA evidence** note in Inkdrop
-(`Coninsa/04_Binnacle/<project>`, see `inkdrop-journal`) and fills it after every merged PR:
-
-| ID | Feature | Case (incl. edge cases) | Role | Steps / test | Expected | Result | Evidence |
-|---|---|---|---|---|---|---|---|
-| QA-001 | Login | User without role tries `/admin` | consulta | `tests/authz.test.ts` | 403 | ✅ Pass | PR #4, vitest output |
-
-- Every automated test maps to a row (the `tdd-edge-cases` table is the source).
-- Manual functional checks (UI flows) get their own rows with a screenshot or short video.
-- Add the verification summary (tsc, lint, vitest, build, audit) of the delivered version.
-- At delivery, the notes are exported and attached to the QA document.
+QA lives in the repo under `docs/qa/` (`qa-docs`):
+- Each PR adds its cases and results to `docs/qa/<feature>/server.md` or `ui.md`.
+- Manual UI checks keep their screenshots in `docs/qa/evidence/`.
+- Each release gets `docs/qa/reports/vX.Y.Z.md` plus the raw verification outputs.
+At delivery, the QA report of the delivered version **is** the QA document Mauricio
+hands to TPI (export it to PDF if they ask for a file).
 
 ## Technical documentation (part of every delivery)
 `README.md` + `docs/` in the repo, in English, no secrets, no Inkdrop links:
@@ -78,7 +72,7 @@ Mauro drafts it as an Inkdrop note at the end of the project, Mauricio sends it.
 - Affected processes and areas
 - Unavailability window agreed with Operations
 - Rollback plan
-- Links: QA evidence, technical documentation, TPI/Cybersecurity approvals
+- Links: QA report (`docs/qa/reports/vX.Y.Z.md`), technical documentation, TPI/Cybersecurity approvals
 
 ## Data sources and requests
 Available sources (documented by TPI): **CBR Datamart**, **CBR API** (Swagger docs),

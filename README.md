@@ -1,36 +1,34 @@
 # mauricio-agents
 
-**My school first, and my Coninsa app factory second.** Me (Mauricio) split into three
-agents that work in [JSM HQ](https://github.com/jsmastery-pro/jsm-hq), building Coninsa
-applications (Sandbox or Azure Container Apps) under the company's Web Application
-Development standard (v1.5), and teaching me every concept through what I already know
-(Django, DRF, Vue).
+My Coninsa app team: three agents in [JSM HQ](https://github.com/jsmastery-pro/jsm-hq)
+that build Coninsa applications (Sandbox or Azure Container Apps) under the company's
+Web Application Development standard (v1.5), with tests first and QA documentation in
+every PR.
 
 | Agent | Role | Runs in |
 |---|---|---|
-| **Mauro** | Lead: plans, delegates, reviews, **teaches**, keeps Inkdrop (plans, QA evidence, ADRs, RFC). Never writes app code. | Local mode (reads `~/.claude`, has Inkdrop) |
+| **Mauro** | Lead: plans, delegates, reviews, keeps the Inkdrop Binnacle (plans, ADRs, requests, logs, RFC). Never writes app code. | Local mode (reads `~/.claude`, has Inkdrop) |
 | **Nana** | Server: `lib/`, Prisma, Entra ID sessions + RBAC, Zod, route handlers, Server Actions, Gemini, integrations | Docker Sandbox (2 GB) |
 | **Camilin** | UI: pages, components, CSS Modules + Coninsa tokens, accessibility, motion | Docker Sandbox (2 GB) |
 
-I only talk to Mauro. I review every PR in Neovim to learn, and I merge.
+I only talk to Mauro. I review every PR in Neovim and I merge.
 
 ## What's in here
 
 ```
-CLAUDE.md                 global: who I am, the Coninsa stack, teaching contract
+CLAUDE.md                 global: the Coninsa stack, conventions, QA and safety rules
 roles/                    role text for Mauro, Nana, Camilin (JSM HQ)
 skills/
   coninsa-stack/          THE LAW: standard v1.5 (libraries, forbidden, structure, verification)
-  coninsa-delivery/       QA evidence, docs, TPI/Cybersecurity review, RFC, data sources, Ley 1581
+  coninsa-delivery/       Sandbox vs Azure, docs, TPI/Cybersecurity review, RFC, data sources, Ley 1581
+  qa-docs/                docs/qa/: QA plan, case files per feature, evidence, release QA report
   coninsa-brand/          palette, two-layer tokens.css, Montserrat, logos, tone, charts
-  stack-bridge/           THE SCHOOL: Django/DRF/Vue → Next.js/React/Prisma/Azure, data engineering
-  mauricio-conventions/   TSDoc, commits, branches, PRs, SemVer tags
+  mauricio-conventions/   TSDoc, commits, branches, PR template, SemVer tags
   tdd-edge-cases/         Vitest test-first, route × role matrix, edge-case checklist
-  teaching-mode/          how agents explain + PR template (edge cases, verification)
   lead-delegation/        Mauro: plans, task template, file ownership, approval gates, ADRs
-  inkdrop-journal/        Mauro: plans, QA evidence, lessons, binnacle, report, RFC
+  inkdrop-journal/        Mauro: Binnacle (plans, ADRs, requests, logs, report, RFC)
   nana-backend/           + references: security, external APIs, Gemini, Azure-ready
-  camilin-frontend/       + references: design stack, React/Next explained, UI testing
+  camilin-frontend/       + references: UI testing
 scripts/
   install-global.sh       symlink CLAUDE.md + skills into ~/.claude and ~/.agents
   sync-project.sh         copy skills into a project (sandboxes need real files)
@@ -77,14 +75,15 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
 1. Inkdrop **Implementation plan** note → "fill out [title](inkdrop://note/…)" to Mauro.
    He asks the decisions, lists what must be requested (Entra registration, DB, APIs,
    Gemini key), writes the phases mapped to HQ tasks, and waits for my "ok".
-2. Nana and Camilin build test-first on `feat/<agent>-<slug>` branches; PRs titled
-   `[T-3] feat(scope): ...` with the edge-case table and verification results.
+2. Nana and Camilin build test-first on `feat/<agent>-<slug>` branches; each PR brings
+   its QA file (`docs/qa/<feature>/server.md` or `ui.md`) and verification results.
 3. Mauro reviews first, then tells me the merge order and what to read first.
 4. `review-pr <number>` → Neovim `:CodeDiff` → merge or request changes.
-5. "merged" → Mauro ticks the phase, writes the lesson, appends the QA evidence rows.
-6. Project closes → technical docs in the repo, QA document and RFC draft in Inkdrop.
+5. "merged" → Mauro ticks the phase in the plan note.
+6. End of board → release QA report in `docs/qa/reports/`, proposed version, Binnacle log.
+7. Delivery → technical docs and QA report in the repo, RFC draft in Inkdrop.
 
-## How the school evolves
+## How the team evolves
 
 1. Edit a skill or role (in English). 2. Commit in my style
 (`feat(skill-camilin): ...`). 3. `install-global.sh` only for new skill folders;
@@ -92,6 +91,9 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
 
 ## Version history
 
+- **v0.5.0** — Breaking: removes the school (`teaching-mode`, `stack-bridge`, lessons)
+  to save tokens; adds `qa-docs` (QA files in `docs/qa/` with every PR and a release QA
+  report). Inkdrop keeps only the Binnacle.
 - **v0.4.0** — The school: `stack-bridge` (Bridge/Different format, Django/Vue maps,
   Azure data engineering), "Sandbox or Azure?" as question zero, Sandbox merge email in
   `review-pr`. Camilin uses only the Coninsa standard for design (no third-party design
