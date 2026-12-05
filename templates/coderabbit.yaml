@@ -1,0 +1,176 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit config for PRs opened by AI agents (JSM HQ) in Coninsa apps.
+# Copied to the repo root as .coderabbit.yaml by mauricio-agents/scripts/sync-project.sh.
+# CodeRabbit uses the version on the PR's branch.
+
+language: "en-US"
+
+tone_instructions: "Be direct and concise. For each issue, state the problem, why it matters, and the concrete fix."
+
+reviews:
+  # chill = fewer nitpicks. Every agent push triggers a review (and uses the hourly
+  # limit), so this avoids fix loops over minor style details.
+  profile: "chill"
+
+  # Request changes for blocking findings, approve when everything passes:
+  # HQ reads this as "needs fixes" vs "ready".
+  auto_approvals:
+    enabled: true
+    # Agents open PRs with Mauricio's account, so they are the "author".
+    # This stops them from approving or resolving their own PRs via commands.
+    allow_author_approval: false
+
+  high_level_summary: true
+  review_status: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  poem: false
+
+  auto_review:
+    enabled: true
+    # If HQ opens PRs as drafts, set this to true or they won't be reviewed.
+    drafts: false
+    # The default branch (main) is always reviewed; list only extra branches here.
+    base_branches: []
+    ignore_title_keywords:
+      - "WIP"
+      - "[skip review]"
+
+  path_filters:
+    - "!**/node_modules/**"
+    - "!**/.next/**"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/coverage/**"
+    - "!**/package-lock.json"
+    - "!**/*.min.js"
+    - "!**/*.map"
+    - "!**/*.snap"
+    - "!**/*.generated.*"
+    - "!**/next-env.d.ts"
+    - "!**/*.tsbuildinfo"
+    - "!docs/qa/reports/**/*.log"
+    - "!docs/qa/reports/**/*.xml"
+    - "!docs/qa/evidence/**"
+
+  # Stack: Coninsa Web Application Standard v1.5 — Next.js 15 (App Router), React 19,
+  # TypeScript strict, Prisma 6, Zod, openid-client (Entra ID), Gemini, Vitest.
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+        This PR was written by an AI coding agent. Focus on:
+        - Bugs, wrong logic, unhandled errors and edge cases.
+        - Security: secrets in code, injection, missing auth or input validation.
+        - Changes outside the scope described in the PR title/description.
+        - Dead code, duplicated logic, or files the task did not need to touch.
+        - New behaviour without tests, or without its QA file in docs/qa/.
+        - Personal data (Ley 1581): never logged, never sent to Gemini, never in
+          fixtures/tests/QA files, never more sent to the client than the UI needs.
+        - Coninsa standard: flag any dependency outside it (Tailwind, xlsx/SheetJS,
+          nodemailer, @google/generative-ai, pino, winston, motion/animation or UI kits).
+        Do not comment on formatting or anything ESLint / tsc already catch.
+
+    - path: "**/*.{ts,tsx}"
+      instructions: |
+        TypeScript strict: flag `any`, unsafe `as` casts, non-null `!` used to silence
+        errors, `@ts-ignore` / `@ts-expect-error` without a reason, and `console.*`
+        (logging goes through lib/logger.ts). Exported code needs TSDoc.
+
+    - path: "lib/**"
+      instructions: |
+        Server-only code: every file must `import "server-only"`. Raw SQL only as
+        parametrized `$queryRaw` for pgvector/PostGIS, in one module. External API
+        clients use timeouts and validate responses with Zod. Errors returned to the
+        client are generic; details go to the logger without personal data.
+
+    - path: "lib/ai/**"
+      instructions: |
+        Gemini rules: the model only writes about figures the code already computed;
+        its output is validated with Zod before use; prompts contain aggregates only,
+        no personal data; 429 is handled and the feature degrades gracefully.
+        Only @google/genai or REST is allowed.
+
+    - path: "{app,src/app}/**"
+      instructions: |
+        Next.js 15 App Router + React 19:
+        - Default to Server Components; flag "use client" added without need or placed
+          too high in the tree.
+        - Server-only code (Prisma, secrets, auth helpers, anything in lib/) must not be
+          imported into Client Components.
+        - Server Actions and Route Handlers are public endpoints: each one must check the
+          session and the role permission (deny by default) and validate input with Zod
+          (`safeParse`); never trust FormData or JSON as-is.
+        - `params`, `searchParams`, `cookies()` and `headers()` must be awaited.
+        - Flag user-specific data that could be cached or shared between users.
+        - Only `NEXT_PUBLIC_` env vars may be read in client code, never secrets.
+
+    - path: "**/*.module.css"
+      instructions: |
+        Use only layer-2 Coninsa tokens from styles/tokens.css (var(--color-*),
+        var(--space-*), var(--radius-*)). Flag raw hex colors, Tailwind classes,
+        `transition: all`, and motion that ignores prefers-reduced-motion.
+
+    - path: "**/{auth,oidc,login,session}/**"
+      instructions: |
+        Entra ID with openid-client v6: PKCE (code_verifier), `state` and `nonce` are
+        generated, stored and checked; tokens stay server-side; the session cookie is
+        HMAC-signed, httpOnly, secure, sameSite; redirect URLs are validated against an
+        allow-list (no open redirects); logout clears the session. Roles: admin, gestor,
+        consulta, deny by default.
+
+    - path: "prisma/schema.prisma"
+      instructions: |
+        Flag destructive or risky changes: dropped/renamed columns or tables, new required
+        fields without a default on existing tables, removed relations or changed onDelete.
+        Fields used in frequent filters need indexes. A schema change needs a migration.
+
+    - path: "prisma/migrations/**"
+      instructions: |
+        Existing migration files must never be edited, only new ones added. Flag data loss
+        (DROP, type changes) and whether a backfill or multi-step migration is needed.
+
+    - path: "prisma/seed.ts"
+      instructions: |
+        Seed must be idempotent (upsert, not create) and contain no real personal data or
+        real credentials.
+
+    - path: "**/*.{test,spec}.{ts,tsx}"
+      instructions: |
+        Vitest: tests must assert real behavior, not snapshots or trivially passing code.
+        Flag tests deleted, skipped (.skip/.only) or weakened to pass. Mocks of Prisma or
+        auth must not hide the logic under test. Every protected route/action must be in
+        the route × role matrix (tests/authz.test.ts). Test data is synthetic.
+
+    - path: "docs/qa/**/*.md"
+      instructions: |
+        QA files: every edge case of the PR has a row with a stable ID (QA-<FEAT>-NNN),
+        the test that covers it, the expected result and the actual result. IDs are never
+        reused. No real personal data in cases or screenshots.
+
+    - path: "**/.env*"
+      instructions: |
+        Only `.env.example` with empty or placeholder values may be committed.
+
+  pre_merge_checks:
+    custom_checks:
+      - name: "QA file updated"
+        mode: "warning"
+        instructions: |
+          If the PR changes behaviour in app/, lib/, components/ or prisma/, it must add
+          or update a QA file under docs/qa/<feature>/ (server.md or ui.md) with one row
+          per edge case covered by the PR's tests, including the result. Pass if such a
+          file is updated or the PR only touches docs, config or tests of existing cases.
+
+knowledge_base:
+  # The rules the HQ agents already follow. Added on top of CodeRabbit's defaults.
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "**/AGENTS.md"
+      - "**/CLAUDE.md"
+      - ".agents/skills/coninsa-stack/SKILL.md"
+      - ".agents/skills/coninsa-brand/SKILL.md"
+      - ".agents/skills/qa-docs/SKILL.md"
+
+chat:
+  auto_reply: true

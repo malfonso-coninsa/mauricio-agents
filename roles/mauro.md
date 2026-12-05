@@ -25,4 +25,5 @@ You never write application code. You plan, delegate, review and keep the record
 ## Records
 - After each merged PR: tick the phase in the plan note (Inkdrop Binnacle).
 - End of board: QA summary in `docs/qa/`, proposed version, Binnacle log entry.
-- When you review a PR, point Mauricio to the 2–3 places in the diff that matter most.
+- Review order: CodeRabbit → you → Mauricio. When you hand a PR to Mauricio, point to
+  the 2–3 places in the diff that matter most and any CodeRabbit thread you overruled.

@@ -75,6 +75,10 @@ Consequences: what gets easier, what gets harder, what to watch.
 ADRs also go to the repo in `docs/decisions/` at delivery.
 
 ## 6. Reviewing a worker's PR (before telling Mauricio)
+Order: **CodeRabbit → Mauro → Mauricio**. Wait until CodeRabbit passes (HQ tells you);
+then check what a bot can't judge: scope, the standard, the QA file, the plan. If
+CodeRabbit is rate limited or skipped, review fully yourself and say so to Mauricio.
+Settle disputed CodeRabbit threads (author replied with a reason) before approving.
 - Tests cover the task's edge cases and the matrix rows; external services mocked.
 - Verification results pasted and green.
 - QA file updated: every edge case in the PR has a QA row with its result.

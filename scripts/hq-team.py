@@ -115,6 +115,30 @@ def build_team():
     ]
 
 
+def merge_team(current, template):
+    """Applies the template roles while keeping each agent's own settings.
+
+    Keeps the model, effort and any other key the template doesn't define (set in
+    HQ's Settings), so re-running this script never resets them.
+
+    Args:
+        current (list[dict]): The team currently in .jsmhq/config.json.
+        template (list[dict]): The team built from roles/*.md.
+
+    Returns:
+        list[dict]: The merged team.
+    """
+    existing = {agent.get("id"): agent for agent in current}
+    merged = []
+    for agent in template:
+        old = existing.get(agent["id"], {})
+        new = {**old, **agent}
+        if old.get("model"):
+            new["model"] = old["model"]
+        merged.append(new)
+    return merged
+
+
 def main():
     """Parses arguments and prints or writes the team block."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -131,11 +155,14 @@ def main():
         raise SystemExit(f"{config_path} not found. Run JSM HQ once in the project first.")
     shutil.copy(config_path, config_path.with_suffix(".json.bak"))
     config = json.loads(config_path.read_text(encoding="utf-8"))
-    config["team"] = team
+    config["team"] = merge_team(config.get("team", []), team)
+    project = Path(args.write).expanduser()
+    review_tool = "coderabbit" if (project / ".coderabbit.yaml").exists() else "human"
     config.setdefault("workflow", {}).setdefault("merge", {})["by"] = "human"
-    config["workflow"].setdefault("review", {}).update({"enabled": True, "tool": "human"})
+    config["workflow"].setdefault("review", {}).update({"enabled": True, "tool": review_tool})
     config_path.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Updated {config_path} (backup: {config_path.with_suffix('.json.bak').name}).")
+    print(f"Review tool: {review_tool}. Models and other per-agent settings were kept.")
     print("Restart the agents in HQ so they pick up the new roles.")
 
 

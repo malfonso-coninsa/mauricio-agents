@@ -29,10 +29,12 @@ skills/
   inkdrop-journal/        Mauro: Binnacle (plans, ADRs, requests, logs, report, RFC)
   nana-backend/           + references: security, external APIs, Gemini, Azure-ready
   camilin-frontend/       + references: UI testing
+templates/
+  coderabbit.yaml         team CodeRabbit config, copied to each project as .coderabbit.yaml
 scripts/
   install-global.sh       symlink CLAUDE.md + skills into ~/.claude and ~/.agents
-  sync-project.sh         copy skills into a project (sandboxes need real files)
-  hq-team.py              write the team into a project's .jsmhq/config.json
+  sync-project.sh         copy skills (+ .coderabbit.yaml if missing) into a project
+  hq-team.py              write roles into .jsmhq/config.json (keeps models; CodeRabbit review if configured)
   review-pr.sh            review a PR in Neovim, then squash-merge with a clean subject
 mcp/inkdrop.md            connect Inkdrop (MCP + official Inkdrop skills)
 ```
@@ -77,7 +79,8 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
    Gemini key), writes the phases mapped to HQ tasks, and waits for my "ok".
 2. Nana and Camilin build test-first on `feat/<agent>-<slug>` branches; each PR brings
    its QA file (`docs/qa/<feature>/server.md` or `ui.md`) and verification results.
-3. Mauro reviews first, then tells me the merge order and what to read first.
+3. CodeRabbit reviews automatically and HQ sends its comments to the author; when it
+   passes, Mauro reviews, then tells me the merge order and what to read first.
 4. `review-pr <number>` → Neovim `:CodeDiff` → merge or request changes.
 5. "merged" → Mauro ticks the phase in the plan note.
 6. End of board → release QA report in `docs/qa/reports/`, proposed version, Binnacle log.
@@ -91,6 +94,9 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
 
 ## Version history
 
+- **v0.6.0** — CodeRabbit: team `.coderabbit.yaml` (Coninsa standard, QA check, agents
+  can't approve their own PRs), review flow CodeRabbit → Mauro → Mauricio; `hq-team.py`
+  keeps models and enables CodeRabbit review.
 - **v0.5.0** — Breaking: removes the school (`teaching-mode`, `stack-bridge`, lessons)
   to save tokens; adds `qa-docs` (QA files in `docs/qa/` with every PR and a release QA
   report). Inkdrop keeps only the Binnacle.

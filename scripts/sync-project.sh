@@ -12,7 +12,8 @@
 # Usage:
 #   scripts/sync-project.sh <project-path>
 #
-# Every project gets the same team skills: the Coninsa standard, conventions and QA.
+# Every project gets the same team skills (Coninsa standard, conventions, QA) and the
+# team's CodeRabbit config (.coderabbit.yaml) if it doesn't have one yet.
 # No third-party design or animation skills: Coninsa's standard is the only design source.
 set -euo pipefail
 
@@ -58,6 +59,17 @@ for dir in "$PROJECT"/.agents/skills/*/; do
   fi
 done
 
+# CodeRabbit config: copied once; never overwrites a project's own copy.
+CR_SRC="$REPO/templates/coderabbit.yaml"
+CR_DST="$PROJECT/.coderabbit.yaml"
+if [[ ! -f "$CR_DST" ]]; then
+  cp "$CR_SRC" "$CR_DST"
+  echo "CodeRabbit: + .coderabbit.yaml"
+elif ! cmp -s "$CR_SRC" "$CR_DST"; then
+  echo "CodeRabbit: .coderabbit.yaml differs from the team template (kept yours)."
+  echo "  compare: diff $CR_DST $CR_SRC"
+fi
+
 VERSION="$(git -C "$REPO" describe --tags --always --dirty 2>/dev/null || echo unknown)"
 echo "$VERSION" > "$PROJECT/.agents/skills/.mauricio-agents-version"
 
@@ -66,6 +78,6 @@ cat <<EOF
 Synced mauricio-agents $VERSION into $PROJECT.
 Review with "git status", then commit so JSM HQ clones it into the sandboxes:
 
-  git add .agents/skills .claude/skills
+  git add .agents/skills .claude/skills .coderabbit.yaml
   git commit -m "chore(agents): sync team skills $VERSION"
 EOF

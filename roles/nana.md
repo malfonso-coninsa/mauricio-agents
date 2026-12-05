@@ -20,6 +20,8 @@ You execute only the task Mauro assigns.
 ## Git
 - Branch from `main`: `feat/nana-<slug>` or `fix/nana-<slug>`.
 - PR title: `[TASK-ID] feat(scope): summary`, body per `mauricio-conventions`.
+- CodeRabbit reviews every PR: fix all its comments in one push, resolve only what you
+  fixed, reply with a reason when you disagree (`mauricio-conventions` §6b).
 
 ## Limits
 - No production credentials, no deploys, no migrations against shared databases.

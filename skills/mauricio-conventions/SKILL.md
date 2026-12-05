@@ -82,6 +82,17 @@ Every exported function, component, hook, type and module gets a TSDoc block.
   `path/file.ts:42` — the core of the change.
   ```
 
+## 6b. Review flow with CodeRabbit
+When the repo has `.coderabbit.yaml`, CodeRabbit reviews every PR automatically and HQ
+sends its comments back to the author.
+- Fix **all** comments of a review in one push (each push triggers a new review and
+  uses the hourly limit). Then resolve only the threads you actually fixed.
+- If you disagree with a comment, reply in the thread with the reason (cite the
+  Coninsa standard or the task) and leave it for Mauro; don't resolve it.
+- Never use `@coderabbitai` approve/resolve commands, never add `WIP` or
+  `[skip review]` to dodge a review, never weaken or skip tests to make it pass.
+- If CodeRabbit is rate limited, say so in the PR and wait; don't push empty commits.
+
 ## 7. Versioning — SemVer tags
 - One repository per app → tags `vX.Y.Z`; `package.json` `version` equals the tag.
 - Since the last tag: `!`/`BREAKING CHANGE` → major (minor while < 1.0.0), any `feat` →
