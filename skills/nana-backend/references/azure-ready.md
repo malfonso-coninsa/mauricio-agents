@@ -1,7 +1,6 @@
 # Azure-ready: what makes the app deployable
 
-Agents never deploy; Operations does, through Azure DevOps. But the code must be ready,
-and Mauricio is learning deploy, so explain each item when you touch it.
+Agents never deploy; Operations does, through Azure DevOps. The code must be ready.
 
 ## How it runs in Azure (words first)
 | Piece | What it is |

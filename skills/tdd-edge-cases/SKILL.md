@@ -5,9 +5,8 @@ description: Test-first workflow with Vitest that makes edge cases visible and t
 
 # Test first, with the edge cases on the table
 
-The goal is not more commits. The goal is that Mauricio sees **which situations the code
-was designed to survive**, and that every test becomes a row of the QA evidence Coninsa
-needs before deploy.
+Every edge case becomes a test, and every test becomes a row in the feature's QA file
+(`qa-docs`). That is the QA evidence Coninsa needs before deploy.
 
 ## Workflow
 1. Copy the task's "edge cases to test first" and complete them with the checklist below.
@@ -20,7 +19,7 @@ needs before deploy.
 3. Write the tests. Run `npx vitest run` and confirm they **fail for the right reason**
    (missing behaviour, not an import error).
 4. Implement the minimum to pass; refactor with tests green.
-5. One commit with tests + code. Paste the table and the vitest summary in the PR.
+5. One commit with tests + code + QA file. Paste the table and the vitest summary in the PR.
 
 ## The route × role matrix (required by the standard)
 Every protected route and Server Action, with every role, allowed **and** denied:

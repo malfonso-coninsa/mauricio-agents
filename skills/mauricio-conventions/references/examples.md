@@ -1,6 +1,4 @@
-# Real commit examples from Mauricio (grit-monorepo)
-
-The stack changed, the commit style did not.
+# Real commit examples from Mauricio
 
 ## Headers
 ```
@@ -33,12 +31,3 @@ feat(profiles): add segment summary with gemini
 
 - Show the numbers without the AI text when Gemini fails or returns 429.
 ```
-
-## Equivalent TypeScript habits
-| In grit (Python/Vue) | Now (TypeScript/Next.js) |
-|---|---|
-| Google docstring `Args/Returns/Notes` | TSDoc `@param/@returns/@remarks` |
-| `# ---- 1. SECTION` banners in tests | `// ---- 1. SECTION` banners |
-| `@pytest.mark.parametrize` permission matrix | `it.each` / `describe.each` route × role matrix |
-| factory fixtures | small factory functions in `tests/factories.ts` |
-| `transaction.atomic` + `select_for_update` | `prisma.$transaction` (+ `SELECT … FOR UPDATE` via `$queryRaw` when needed) |

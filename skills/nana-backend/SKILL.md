@@ -5,10 +5,6 @@ description: Server-side playbook for Nana in Coninsa's Next.js standard — lib
 
 # Server-side playbook (Nana)
 
-Mauricio knows REST APIs, PostgreSQL and testing from Django. Next.js puts server and UI
-in one project, so explain where each piece runs and why. Use Django comparisons when
-they help ("a route handler is like a DRF view; a Zod schema is like a serializer").
-
 ## Default shape of a feature
 1. **Contract** — Zod schema + inferred type in `lib/validation/<feature>.ts`. Camilin
    imports the type; this is the API contract.
@@ -19,6 +15,7 @@ they help ("a route handler is like a DRF view; a Zod schema is like a serialize
 4. **Entry point** — a Server Action (`app/<route>/actions.ts`, form mutations) or a route
    handler (`app/api/<feature>/route.ts`, for JSON consumers, webhooks, health).
 5. **Tests** — Vitest, written first (`tdd-edge-cases`).
+6. **QA** — cases and results in `docs/qa/<feature>/server.md` (`qa-docs`).
 
 ## Rules
 - `import "server-only";` at the top of every file in `lib/`.
@@ -40,5 +37,3 @@ they help ("a route handler is like a DRF view; a Zod schema is like a serialize
 - `references/gemini.md` — the three AI conditions in code, 429 handling.
 - `references/azure-ready.md` — what makes the app deployable on Azure Container Apps:
   env vars, Key Vault, health probes, logging, Docker image, migrations.
-
-When you use one of these topics, add a Learning note in the PR at Mauricio's level.

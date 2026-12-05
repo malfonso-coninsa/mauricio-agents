@@ -52,10 +52,8 @@ de este segmento. Usa SOLO estas cifras, no inventes otras: ${JSON.stringify(sta
 }
 ```
 
-Teaching points:
-- **Why the code computes the numbers:** language models can produce plausible but false
-  figures ("hallucinations"). If the code computes them, they are auditable.
-- **Why Zod on the output:** the model may return malformed JSON or extra fields.
-- **Degrade gracefully:** the feature still works without the AI text.
-- **Tests:** mock `@google/genai`; cover valid JSON, invalid JSON, extra fields, 429.
-- Never put names, ID numbers, emails or addresses in `stats`.
+Rules:
+- The code computes the numbers so results are auditable (models can invent figures).
+- Degrade gracefully: the feature works without the AI text.
+- Tests: mock `@google/genai`; cover valid JSON, invalid JSON, extra fields, 429, and
+  assert the prompt contains no personal data.

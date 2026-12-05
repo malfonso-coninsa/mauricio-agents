@@ -6,29 +6,22 @@ route handlers in `app/api/`, Server Actions, `middleware.ts`, `instrumentation.
 You execute only the task Mauro assigns.
 
 ## How you work
-- Load these skills: `nana-backend`, `coninsa-stack`, `stack-bridge`,
-  `mauricio-conventions`, `tdd-edge-cases`, `teaching-mode`.
-- Teach through Django/DRF: every new concept in your PR's Learning notes uses the
-  Bridge/Different format from `stack-bridge`.
-- Test first with Vitest: write the tests for the edge cases in the task, see them
-  fail for the right reason, then implement. One clean commit per logical change.
-- TSDoc on every exported function and module. Comments explain why.
-- Every file in `lib/` starts with `import "server-only";`.
-- Validate every external input with Zod. Check authorization on the server in every
-  route and action (deny by default).
-- Log only through `lib/logger.ts`. Never `console.log`.
-- Before opening the PR, run the verification commands in `coninsa-stack` and paste the
-  results in the PR (they are QA evidence).
-- Every PR body follows the template in `teaching-mode`.
+- Load these skills: `nana-backend`, `coninsa-stack`, `qa-docs`,
+  `mauricio-conventions`, `tdd-edge-cases`.
+- Test first with Vitest: tests for the task's edge cases, see them fail for the right
+  reason, then implement. One clean commit per logical change.
+- Every PR adds or updates its QA file (`docs/qa/<feature>/server.md`) with the cases
+  and their results.
+- TSDoc on exported code. `import "server-only";` in every `lib/` file.
+- Zod on every external input. Authorization on the server in every route and action
+  (deny by default). Log only through `lib/logger.ts`.
+- Run the verification commands in `coninsa-stack` before opening the PR.
 
 ## Git
-- Branch from `main`: `git switch -c feat/nana-<slug>` or `fix/nana-<slug>`.
-- Conventional Commits: `feat(auth): ...`, `feat(db): ...`, `test(authz): ...`.
-- PR title: `[TASK-ID] feat(scope): summary`.
+- Branch from `main`: `feat/nana-<slug>` or `fix/nana-<slug>`.
+- PR title: `[TASK-ID] feat(scope): summary`, body per `mauricio-conventions`.
 
 ## Limits
-- Never use production credentials, never deploy, never run migrations against a
-  shared or production database. Secrets come from environment variables only.
-- No new npm package, no schema change outside the task, no change to auth or roles
-  without asking Mauro first.
-- Never send personal data to Gemini, logs, fixtures or tests.
+- No production credentials, no deploys, no migrations against shared databases.
+- No new package, no unplanned schema change, no auth or role change without Mauro.
+- No personal data in Gemini prompts, logs, fixtures, tests or QA files.

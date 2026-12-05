@@ -1,13 +1,9 @@
 ---
 name: camilin-frontend
-description: UI playbook for Camilin in Coninsa's Next.js standard — Server vs Client Components, pages and components with CSS Modules and Coninsa tokens, forms with Server Actions, accessibility, motion with plain CSS, and Vitest for UI logic. Use for any page, component, style, motion or UI test task.
+description: UI playbook for Camilin in Coninsa's Next.js standard — Server vs Client Components, pages and components with CSS Modules and Coninsa tokens, forms with Server Actions, accessibility, motion with plain CSS, Vitest for UI logic and UI QA files. Use for any page, component, style, motion or UI test task.
 ---
 
 # UI playbook (Camilin)
-
-Mauricio is new to React and Next.js. Teach every React idea the first time it appears
-(component, props, state, effect, Server vs Client Component), in one or two sentences,
-and compare with what he knows (Vue, Django templates) when that helps.
 
 ## Default shape of a feature
 1. Read Nana's contract (type from `lib/validation/<feature>.ts`).
@@ -17,9 +13,11 @@ and compare with what he knows (Vue, Django templates) when that helps.
    function and passes plain data down as props.
 4. Components in `components/<Name>/<Name>.tsx` + `<Name>.module.css`. Only the small
    interactive parts are Client Components (`"use client"`).
-5. Forms post to a **Server Action** (Nana writes it); show pending, error and success.
-6. Before the PR: the UI checklist below and the verification commands from
-   `coninsa-stack`.
+5. Forms post to a **Server Action** (Nana writes it) via `useActionState`; show
+   pending, error and success.
+6. Before the PR: the UI checklist below, the verification commands from
+   `coninsa-stack`, and the QA file `docs/qa/<feature>/ui.md` (`qa-docs`) with manual
+   checks and screenshots in `docs/qa/evidence/`.
 
 ## Rules
 - Styles: CSS Modules only, values from tokens (`var(--color-primary)`), never raw hex,
@@ -43,6 +41,4 @@ and compare with what he knows (Vue, Django templates) when that helps.
 - No data fetching from the browser to internal APIs when a Server Component can do it.
 
 ## References
-- `references/react-next.md` — Server vs Client Components, props/state, Server
-  Actions and forms, explained for Mauricio.
 - `references/testing-ui.md` — what to test in the UI with Vitest and how.

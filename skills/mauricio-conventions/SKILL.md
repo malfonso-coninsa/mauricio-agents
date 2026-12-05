@@ -64,7 +64,23 @@ Every exported function, component, hook, type and module gets a TSDoc block.
 ## 6. Pull requests
 - Title: `[TASK-ID] <conventional header>`, e.g. `[T-4] feat(auth): add entra id sign-in`.
   Mauricio's `review-pr` strips `[TASK-ID]` when squash-merging.
-- Body: the `teaching-mode` template, including the verification results.
+- Body (keep it short):
+  ```markdown
+  ## What
+  One or two sentences.
+  ## Why
+  The decision, and the alternative rejected (one line).
+  ## Edge cases (tests written first)
+  | # | Case | Role | Test | Expected | Result |
+  ## Verification
+  tsc ✅ · lint ✅ · vitest ✅ (N passed) · build ✅ · npm audit --omit=dev ✅
+  ## QA
+  `docs/qa/<feature>/server.md` or `ui.md` updated (case IDs QA-…)
+  ## Security / personal data
+  What could go wrong and how it is prevented, or "None".
+  ## Review first
+  `path/file.ts:42` — the core of the change.
+  ```
 
 ## 7. Versioning — SemVer tags
 - One repository per app → tags `vX.Y.Z`; `package.json` `version` equals the tag.

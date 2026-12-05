@@ -24,7 +24,7 @@ Mauro runs in **Local** mode, so he uses the MCP servers of your own Claude Code
    ```
 
 3. Check: run `claude` anywhere and ask "list my Inkdrop notebooks". You should see
-   `Coninsa/02_Projects` and `Coninsa/04_Binnacle`.
+   `Coninsa/04_Binnacle`.
 
 4. Install Inkdrop's official agent skills (the Markdown know-how: alerts, snippet
    attributes, Mermaid, and the `fill-out-template` workflow). Run it from your home
@@ -38,7 +38,7 @@ Mauro runs in **Local** mode, so he uses the MCP servers of your own Claude Code
    Our `inkdrop-journal` skill builds on top of them.
 
 5. For each project, create the sub-notebooks once:
-   `Coninsa/02_Projects/<project>` and `Coninsa/04_Binnacle/<project>`.
+   `Coninsa/04_Binnacle/<project>`.
 
 The Inkdrop MCP server is marked experimental by its authors. Inkdrop must be open for
 the local server to answer.
