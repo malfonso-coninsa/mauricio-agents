@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Team verification (mauricio-agents): the one gate, run the same way everywhere.
+#   - agents run it before opening a PR (and paste the summary line in the PR)
+#   - review-pr runs it on Mauricio's machine before the merge
+#   - the release QA report keeps its logs (qa-docs §4)
+#
+# Usage: bash scripts/checks/verify.sh [--log-dir DIR]
+# Exit 1 if any step fails. Every step runs, so you see all problems at once.
+# Works with the bash 3.2 that ships with macOS.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+LOG_DIR=""
+if [[ "${1:-}" == "--log-dir" ]]; then
+  LOG_DIR="${2:?--log-dir needs a folder}"
+  mkdir -p "$LOG_DIR"
+fi
+
+VITEST="npx vitest run"
+if [[ -n "$LOG_DIR" ]]; then
+  VITEST="$VITEST --reporter=default --reporter=junit --outputFile.junit=$LOG_DIR/vitest-junit.xml"
+fi
+
+TMP_DIR="$(mktemp -d)"
+SUMMARY=""
+FAILED=0
+
+run_step() {
+  local step="$1" cmd="$2"
+  local log="${LOG_DIR:-$TMP_DIR}/$step.log"
+  local start=$SECONDS
+  printf '%-7s … ' "$step"
+  if bash -c "$cmd" >"$log" 2>&1; then
+    echo "✅ ($((SECONDS - start))s)"
+    SUMMARY="${SUMMARY:+$SUMMARY · }$step ✅"
+  else
+    echo "❌ ($((SECONDS - start))s)  log: $log"
+    tail -n 25 "$log" | sed 's/^/        /'
+    SUMMARY="${SUMMARY:+$SUMMARY · }$step ❌"
+    FAILED=1
+  fi
+}
+
+run_step tsc    "npx tsc --noEmit"
+run_step eslint "npx eslint . --max-warnings=0"
+run_step checks "node scripts/checks/run-all.mjs"
+run_step vitest "$VITEST"
+run_step build  "npm run build"
+run_step audit  "npm audit --omit=dev --audit-level=high"
+
+echo
+echo "Verification: $SUMMARY"
+exit "$FAILED"

@@ -22,11 +22,16 @@ Gemini with the three AI conditions, `lib/logger.ts`, Vitest, Azure.
 Anything outside the standard needs Mauricio's approval and TPI validation.
 
 ## Code
-Load `mauricio-conventions`: TSDoc on exported code, comments explain why,
+Load `mauricio-conventions`: no comments in product code, TSDoc on `lib/` exports,
 Conventional Commits, `<type>/<agent>-<slug>` branches.
 
+## Checks are the rules
+Each project has the team checks (`scripts/checks/`, ESLint, `verify.sh`). When one blocks you, fix
+the cause its message explains; never work around it or edit the checks. Only Mauricio
+changes them, in mauricio-agents.
+
 ## Tests and QA
-Tests first with Vitest (`tdd-edge-cases`). Every feature ships with its QA file in
+Tests first with Vitest (`tdd-edge-cases`). `bash scripts/checks/verify.sh` must pass before a PR. Every feature ships with its QA file in
 `docs/qa/` (`qa-docs`): Coninsa requires documented, executed tests before delivery.
 
 ## Communication

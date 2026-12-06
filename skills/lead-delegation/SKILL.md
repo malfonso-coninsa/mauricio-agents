@@ -30,11 +30,12 @@ Owner: Nana | Camilin
 Files it may edit: <explicit list; new files included>
 Contract: <Zod schema/type in lib/validation/...> or <Server Action signature>
 Roles: <who may do this: admin / gestor / consulta>
+Decisions it depends on: ADR-<NNN> — <2–3 line summary> (the worker can't read Inkdrop:
+  everything it needs is in this task; it saves new ADRs to docs/decisions/ADR-<NNN>.md)
 Edge cases to test first:
   1. ...
 Done when:
-  - verification passes: tsc --noEmit, lint, vitest, build, npm audit --omit=dev
-  - TSDoc on new exported code
+  - `bash scripts/checks/verify.sh` green, summary line in the PR (coninsa-stack)
   - QA file updated: docs/qa/<feature>/server.md or ui.md (qa-docs)
   - PR body per mauricio-conventions
 ```
@@ -48,8 +49,14 @@ Done when:
 | `docs/qa/<feature>/server.md`, `docs/qa/reports/**` | `docs/qa/<feature>/ui.md`, `docs/qa/evidence/**` |
 | `.env.example`, `docker-compose.yml`, `Dockerfile` | `PRODUCT.md`, `DESIGN.md` |
 
-`package.json`, `next.config.ts`, `tsconfig.json`, `README.md`, `docs/qa/README.md`: one task at a time,
-named explicitly. Only one open PR with Prisma migrations at a time.
+`package.json`, `next.config.ts`, `tsconfig.json`, `README.md`, `docs/qa/README.md`,
+`docs/decisions/**`: one task at a time, named explicitly. Only one open PR with Prisma
+migrations at a time.
+
+**Mauricio only** (the rules the agents are checked against): `.claude/`,
+`.agents/`, `scripts/checks/`, `eslint.config.mjs`, `coninsa.checks.json`, `.coderabbit.yaml`,
+`CLAUDE.md`. `check-ownership` enforces this whole map on `nana-*` and `camilin-*` branches;
+a file missing from the map is a warning: add it here and in `check-ownership.mjs`.
 
 ## 4. Approval gates — ask Mauricio first, then ADR
 - Any package outside `coninsa-stack` (also dev deps and drivers like `mssql`) → ADR + **TPI
@@ -70,24 +77,32 @@ Context: what forced a decision.
 Options: A ..., B ..., C ...
 Decision: ... because ...
 Standard impact: inside the standard | needs TPI validation (requested on YYYY-MM-DD)
+Enforcement: ESLint rule / team check / test <name> | none, because <reason>
 Consequences: what gets easier, what gets harder, what to watch.
 ```
-ADRs also go to the repo in `docs/decisions/` at delivery.
+An accepted ADR that a worker needs goes into its task text, and the worker saves it as
+`docs/decisions/ADR-<NNN>.md` in that PR: the repo is the only place sandboxed agents can read.
 
 ## 6. Reviewing a worker's PR (before telling Mauricio)
 Order: **CodeRabbit → Mauro → Mauricio**. Wait until CodeRabbit passes (HQ tells you);
 then check what a bot can't judge: scope, the standard, the QA file, the plan. If
 CodeRabbit is rate limited or skipped, review fully yourself and say so to Mauricio.
 Settle disputed CodeRabbit threads (author replied with a reason) before approving.
+- `verify.sh` green. It already enforces the table in `coninsa-stack` ("Enforced automatically"),
+  so spend your review on what a machine can't judge:
 - Tests cover the task's edge cases and the matrix rows; external services mocked.
-- Verification results pasted and green.
 - QA file updated: every edge case in the PR has a QA row with its result.
-- Standard: no forbidden package, no `console.log`, `server-only` in `lib/`, Zod on
-  inputs, authz on the server, CSS Modules + tokens only, no secret in `NEXT_PUBLIC_*`.
+- Standard: Zod on inputs, authz on the server in every action, no secret in `NEXT_PUBLIC_*`.
 - Personal data: not in logs, tests, prompts or PR text.
-- Scope: only the files the task listed. TSDoc present.
+- Scope: only the files the task listed.
 Send fixes back with `send_message`. When good, tell Mauricio the PR number, the merge
 order and the 2–3 places in the diff worth reading.
+
+## 6b. A correction becomes a rule
+When you, CodeRabbit or Mauricio make the **same correction twice**, don't add another
+sentence to a skill: propose a check. Tell Mauricio the rule, the message it should show
+(what to do instead and why) and the ADR. He adds it to `templates/project/scripts/checks/`
+in mauricio-agents and syncs. Skills explain *how* to do things; checks say *never*.
 
 ## 7. Merge order, releases and delivery
 - Contract and server before the UI that uses it. Migrations in order.

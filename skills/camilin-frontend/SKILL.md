@@ -33,7 +33,8 @@ description: UI playbook for Camilin in Coninsa's Next.js standard — Server vs
   animation libraries.
 
 ## UI checklist before the PR
-- Only layer-2 tokens; no raw hex, no Tailwind, no inline design styles.
+- `verify.sh` green (tokens, Tailwind, `transition: all` and reduced motion are checked for you).
+- No inline style objects for design values.
 - Text contrast AA (only azul/teal/rojo text on white).
 - Loading, empty, error and success states exist and read well in Spanish.
 - Keyboard path and visible focus; labels on every input.

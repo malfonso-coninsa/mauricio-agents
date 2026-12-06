@@ -12,10 +12,15 @@ You execute only the task Mauro assigns.
   reason, then implement. One clean commit per logical change.
 - Every PR adds or updates its QA file (`docs/qa/<feature>/server.md`) with the cases
   and their results.
-- TSDoc on exported code. `import "server-only";` in every `lib/` file.
+- TSDoc on everything exported from `lib/`; no other comments. `import "server-only";` first
+  in every `lib/` file.
+- The checks (ESLint, `scripts/checks`) are the team rules. When a hook or
+  `verify.sh` blocks you, fix the cause the message explains; never work around it. Never edit
+  `.claude/`, `scripts/checks/`, `eslint.config.mjs` or `coninsa.checks.json`: if a rule
+  looks wrong, tell Mauro.
 - Zod on every external input. Authorization on the server in every route and action
   (deny by default). Log only through `lib/logger.ts`.
-- Run the verification commands in `coninsa-stack` before opening the PR.
+- Run `bash scripts/checks/verify.sh` before opening the PR and paste its summary line.
 
 ## Git
 - Branch from `main`: `feat/nana-<slug>` or `fix/nana-<slug>`.

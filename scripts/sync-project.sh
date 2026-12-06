@@ -12,8 +12,13 @@
 # Usage:
 #   scripts/sync-project.sh <project-path>
 #
-# Every project gets the same team skills (Coninsa standard, conventions, QA) and the
-# team's CodeRabbit config (.coderabbit.yaml) if it doesn't have one yet.
+# Every project gets the same team skills (Coninsa standard, conventions, QA), the
+# team's CodeRabbit config (.coderabbit.yaml) if it doesn't have one yet, and the
+# deterministic layer from templates/project (v0.7.0):
+#   scripts/checks/**              team checks, verify.sh, ESLint rules, Claude Code hooks (always replaced)
+#   .claude/settings.json          hooks wiring (copied once)
+#   eslint.config.mjs              project ESLint, with its ADR exceptions (copied once)
+#   coninsa.checks.json            project settings: approved deps, comment level (copied once)
 # No third-party design or animation skills: Coninsa's standard is the only design source.
 set -euo pipefail
 
@@ -70,6 +75,37 @@ elif ! cmp -s "$CR_SRC" "$CR_DST"; then
   echo "  compare: diff $CR_DST $CR_SRC"
 fi
 
+# Deterministic layer: team-owned files are replaced, project-owned files are copied once.
+TPL="$REPO/templates/project"
+echo "Checks"
+rm -rf "$PROJECT/scripts/checks"
+mkdir -p "$PROJECT/scripts" "$PROJECT/.claude"
+cp -r "$TPL/scripts/checks" "$PROJECT/scripts/checks"
+echo "  + scripts/checks (replaced)"
+
+copy_once() {
+  # Copies a project-owned file only if the project doesn't have it yet.
+  local rel="$1"
+  if [[ ! -f "$PROJECT/$rel" ]]; then
+    cp "$TPL/$rel" "$PROJECT/$rel"
+    echo "  + $rel"
+  elif ! cmp -s "$TPL/$rel" "$PROJECT/$rel"; then
+    echo "  = $rel kept (yours differs; compare: diff $PROJECT/$rel $TPL/$rel)"
+  fi
+}
+copy_once coninsa.checks.json
+copy_once .claude/settings.json
+copy_once eslint.config.mjs
+
+if ! grep -q "after-edit.mjs" "$PROJECT/.claude/settings.json"; then
+  echo "  ! .claude/settings.json has no team hooks: merge the \"hooks\" block from $TPL/.claude/settings.json"
+fi
+if ! grep -q "coninsaRules" "$PROJECT/eslint.config.mjs"; then
+  echo "  ! eslint.config.mjs does not load the team rules: add"
+  echo "      import { coninsaRules } from \"./scripts/checks/eslint.coninsa.mjs\";"
+  echo "    and spread ...coninsaRules after the Next.js configs (see $TPL/eslint.config.mjs)"
+fi
+
 VERSION="$(git -C "$REPO" describe --tags --always --dirty 2>/dev/null || echo unknown)"
 echo "$VERSION" > "$PROJECT/.agents/skills/.mauricio-agents-version"
 
@@ -78,6 +114,12 @@ cat <<EOF
 Synced mauricio-agents $VERSION into $PROJECT.
 Review with "git status", then commit so JSM HQ clones it into the sandboxes:
 
-  git add .agents/skills .claude/skills .coderabbit.yaml
-  git commit -m "chore(agents): sync team skills $VERSION"
+  git add .agents/skills .claude .coderabbit.yaml scripts/checks \\
+    eslint.config.mjs coninsa.checks.json
+  git commit -m "chore(agents): sync team skills and checks $VERSION"
+
+First run on an existing project? See every finding at once:
+  node scripts/checks/run-all.mjs
+If there are many old comments, set "comments": "warn" in coninsa.checks.json, clean
+them up in one task, then set it back to "error".
 EOF

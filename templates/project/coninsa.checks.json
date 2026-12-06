@@ -1,0 +1,5 @@
+{
+  "comments": "error",
+  "authzMatrixFiles": ["tests/authz.test.ts"],
+  "approvedDependencies": []
+}

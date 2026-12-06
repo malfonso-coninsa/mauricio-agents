@@ -1,6 +1,6 @@
 ---
 name: mauricio-conventions
-description: Mauricio's coding, git and versioning conventions for Coninsa TypeScript/Next.js projects — TSDoc, comments, naming, Conventional Commits, branch names, PR titles and SemVer tags. Use before writing any code, commit, branch, PR or release.
+description: Mauricio's coding, git and versioning conventions for Coninsa TypeScript/Next.js projects — the comment policy, TSDoc on lib/ exports, naming, Conventional Commits, branch names, PR titles and SemVer tags. Use before writing any code, commit, branch, PR or release.
 ---
 
 # Mauricio's conventions
@@ -11,38 +11,45 @@ Folder structure comes from `coninsa-stack`; this skill does not repeat it.
 ## 1. Language
 English for everything you write. UI copy is Spanish (Colombia).
 
-## 2. TSDoc (the TypeScript version of his Google-style docstrings)
-Every exported function, component, hook, type and module gets a TSDoc block.
-
-```ts
-/**
- * Builds the customer profile from CBR data and our own aggregates.
- *
- * One paragraph on the behaviour and the important rule behind it.
- *
- * @param documentId - Identification number, as a string to keep leading zeros.
- * @param options - Optional flags. `includeContracts` defaults to `false`.
- * @returns The profile, or `null` when the customer does not exist.
- * @throws {CbrApiError} When CBR answers with a 5xx after all retries.
- *
- * @remarks
- * - Edge cases or design decisions a reviewer should know (the "Notes" section).
- */
-```
-- Summary line in the present tense ("Builds…", "Returns…").
-- `@throws` whenever it throws on purpose; `@remarks` for the "why".
-- Components: describe what it shows and its props type.
-
-## 3. Comments and naming
-- Comments explain **why**, not what. Section banners in long files and test files:
+## 2. Comments and TSDoc (enforced by `scripts/checks`)
+Comments go stale and give an agent a place to justify a bad pattern instead of fixing it.
+So the rule is simple, and the checks enforce it:
+- **No comments** in `app/`, `components/`, `lib/`, `tests/`, `middleware.ts`,
+  `instrumentation.ts`. Lint and TypeScript directives (`eslint-disable`, `@ts-ignore`) are
+  never honored either.
+- **TSDoc is required on everything exported from `lib/`**: it is the contract Camilin and
+  the reviewers read. Elsewhere TSDoc is allowed, not required.
+- **Section banners** are allowed in long files and test files:
   ```ts
   // ----------------------------------------------------------------------
   // 1. AUTHORIZATION MATRIX
   // ----------------------------------------------------------------------
   ```
+
+```ts
+/**
+ * Builds the customer profile from CBR data and our own aggregates.
+ *
+ * @param documentId - Identification number, as a string to keep leading zeros.
+ * @returns The profile, or `null` when the customer does not exist.
+ * @throws {CbrApiError} When CBR answers with a 5xx after all retries.
+ *
+ * @remarks
+ * Edge cases or design decisions a reviewer should know.
+ */
+```
+
+**Where the "why" goes instead:** a clear name first; then `@remarks` on the exported `lib/`
+function; the commit body; or `docs/decisions/ADR-NNN.md` when it is a team decision.
+The Inkdrop Binnacle is for Mauro and Mauricio: Nana and Camilin can't read it.
+
+**When a check blocks you:** fix the cause; the message says why. Never work around it. If you
+think the rule is wrong, tell Mauro: rules change in mauricio-agents, never in your PR.
+
+## 3. Naming
 - `camelCase` functions/variables, `PascalCase` components/types, `kebab-case` route
   folders, `PascalCase` component folders with `Name.tsx` + `Name.module.css`.
-- No `any`. If a type is truly unknown, `unknown` + narrowing (or Zod).
+- No `any` (enforced). If a type is truly unknown, `unknown` + narrowing (or Zod).
 
 ## 4. Branches
 `<type>/<agent>-<short-slug>` from `main`: `feat/nana-entra-login`,

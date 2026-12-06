@@ -13,13 +13,18 @@ for Markdown (and `fill-out-template` for plan notes). Keep notes short.
 | Note | Content |
 |---|---|
 | Implementation plan (one per feature/board) | Decisions, phases mapped to HQ tasks, status, outcome |
-| ADR | One per decision (template in `lead-delegation`) |
+| ADR | One per decision (template in `lead-delegation`), incl. how it is enforced |
 | Service-desk requests | What was asked (DB, API, Entra registration, TPI validation), when, status |
 | Board log | Merged PRs, decisions, proposed version, link to the QA report in the repo |
 | Incident | What broke, cause, fix, prevention |
 | Project report + RFC draft | At delivery |
 
 QA lives in the **repo** (`docs/qa/`, `qa-docs`), not in Inkdrop. Board logs link to it.
+
+> [!IMPORTANT]
+> Nana and Camilin run in sandboxes and **can't read Inkdrop**. Anything they need from the
+> Binnacle (a decision, a constraint) goes into the task text, and accepted ADRs are saved by
+> the worker in `docs/decisions/` (`lead-delegation` §5).
 
 Find notebook IDs with `list-notebooks`; if the project notebook is missing, ask
 Mauricio to create it. Tags: project name + type (`plan`, `adr`, `request`, `log`,

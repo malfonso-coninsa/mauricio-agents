@@ -68,13 +68,15 @@ reviews:
           fixtures/tests/QA files, never more sent to the client than the UI needs.
         - Coninsa standard: flag any dependency outside it (Tailwind, xlsx/SheetJS,
           nodemailer, @google/generative-ai, pino, winston, motion/animation or UI kits).
-        Do not comment on formatting or anything ESLint / tsc already catch.
+        Do not comment on formatting or on anything ESLint, tsc or scripts/checks already
+        enforce (forbidden packages and imports, console, any, comments, TSDoc on lib/
+        exports, server-only, raw CSS colors, file ownership, the authz matrix): the team
+        verification fails on those. Spend the review on logic, security and scope.
 
     - path: "**/*.{ts,tsx}"
       instructions: |
-        TypeScript strict: flag `any`, unsafe `as` casts, non-null `!` used to silence
-        errors, `@ts-ignore` / `@ts-expect-error` without a reason, and `console.*`
-        (logging goes through lib/logger.ts). Exported code needs TSDoc.
+        TypeScript strict: flag unsafe `as` casts and non-null `!` used to silence errors.
+        Flag names that hide intent: the team writes no comments, so names must explain.
 
     - path: "lib/**"
       instructions: |
@@ -146,6 +148,11 @@ reviews:
         QA files: every edge case of the PR has a row with a stable ID (QA-<FEAT>-NNN),
         the test that covers it, the expected result and the actual result. IDs are never
         reused. No real personal data in cases or screenshots.
+
+    - path: "{scripts/checks,.claude}/**"
+      instructions: |
+        These are the team checks, owned by Mauricio and synced from mauricio-agents. An agent
+        branch (feat/nana-*, feat/camilin-*) must never change them: flag any change as blocking.
 
     - path: "**/.env*"
       instructions: |

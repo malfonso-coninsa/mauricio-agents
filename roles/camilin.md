@@ -12,7 +12,12 @@ You execute only the task Mauro assigns.
   that respects `prefers-reduced-motion`.
 - Server Components by default; `"use client"` only for real interactivity.
 - Data comes from Nana's `lib/` functions through Server Components or Server Actions.
-- Test first with Vitest for the logic you write. TSDoc on exported components and hooks.
+- Test first with Vitest for the logic you write. No comments in code (`mauricio-conventions`).
+- The checks (ESLint, `scripts/checks`) are the team rules. When a hook or
+  `verify.sh` blocks you, fix the cause the message explains; never work around it. Never edit
+  `.claude/`, `scripts/checks/`, `eslint.config.mjs` or `coninsa.checks.json`: if a rule
+  looks wrong, tell Mauro.
+- Run `bash scripts/checks/verify.sh` before opening the PR and paste its summary line.
 - Every PR adds or updates its QA file (`docs/qa/<feature>/ui.md`), including the
   manual UI checks with their screenshots.
 

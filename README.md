@@ -31,6 +31,11 @@ skills/
   camilin-frontend/       + references: UI testing
 templates/
   coderabbit.yaml         team CodeRabbit config, copied to each project as .coderabbit.yaml
+  project/                the deterministic layer, synced into each project:
+    scripts/checks/       team checks, verify.sh, ESLint rules, Claude Code hooks (replaced on sync)
+    .claude/settings.json hooks wiring (copied once)
+    eslint.config.mjs     project ESLint + ADR exceptions (copied once)
+    coninsa.checks.json   approved deps (with ADR), comment level (copied once)
 scripts/
   install-global.sh       symlink CLAUDE.md + skills into ~/.claude and ~/.agents
   sync-project.sh         copy skills (+ .coderabbit.yaml if missing) into a project
@@ -64,7 +69,8 @@ Step by step in the Inkdrop note *New project setup: mauricio-agents + JSM HQ*. 
 mkdir ~/projects/<app> && cd ~/projects/<app> && git init -b main
 # project CLAUDE.md, .gitignore, .env.example, README → first commit
 ~/projects/mauricio-agents/scripts/sync-project.sh .
-git add .agents .claude && git commit -m "chore(agents): sync team skills"
+git add .agents .claude scripts/checks eslint.config.mjs coninsa.checks.json .coderabbit.yaml
+git commit -m "chore(agents): sync team skills and checks"
 gh repo create <app> --private --source=. --push
 npx @therealjsmastery/jsm-hq@latest      # wizard: Mauro, Nana, Camilin → stop HQ
 python3 ~/projects/mauricio-agents/scripts/hq-team.py --write .
@@ -81,18 +87,43 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
    its QA file (`docs/qa/<feature>/server.md` or `ui.md`) and verification results.
 3. CodeRabbit reviews automatically and HQ sends its comments to the author; when it
    passes, Mauro reviews, then tells me the merge order and what to read first.
-4. `review-pr <number>` → Neovim `:CodeDiff` → merge or request changes.
+4. `review-pr <number>` → verification gate → Neovim `:CodeDiff` → merge or request changes.
 5. "merged" → Mauro ticks the phase in the plan note.
 6. End of board → release QA report in `docs/qa/reports/`, proposed version, Binnacle log.
 7. Delivery → technical docs and QA report in the repo, RFC draft in Inkdrop.
 
+## Rules are checks, skills are know-how
+
+Skills explain *how* to do things. Anything that says *never* is a check: an ESLint rule or
+a script in `templates/project/scripts/checks/`, with a message that says what to do instead
+and why. Checks cost no context and agents can't talk their way around them:
+
+- **After every edit** (Claude Code hook): ESLint + per-file checks on that file.
+- **Before an agent says "done"** on its branch (Stop hook): `tsc` + all checks.
+- **Before the merge** (`review-pr`, on my machine): `scripts/checks/verify.sh` runs tsc,
+  ESLint, checks, Vitest, build and npm audit, and an agent branch that changes the rules is
+  refused. No GitHub Actions needed.
+
+Approve an exception: ADR first, then Mauricio edits `eslint.config.mjs` (one block per ADR)
+or adds the package to `coninsa.checks.json`:
+`{"name": "fast-check", "adr": "ADR-004", "tpi": "2026-12-10"}`.
+
 ## How the team evolves
 
-1. Edit a skill or role (in English). 2. Commit in my style
-(`feat(skill-camilin): ...`). 3. `install-global.sh` only for new skill folders;
-`sync-project.sh` in active projects; `hq-team.py --write` if a role changed.
+1. Edit a skill, role or check (in English). Same correction twice → a check, not more
+text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
+3. `install-global.sh` only for new skill folders; `sync-project.sh` in active projects;
+`hq-team.py --write` if a role changed.
 
 ## Version history
+
+- **v0.7.0** — The deterministic layer (trust pyramid). `templates/project/`: team checks
+  (deps allowlist, ownership map, migrations, comments + TSDoc on `lib/` exports +
+  `server-only`, CSS tokens and motion, authz matrix coverage), team ESLint rules (no
+  `useEffect`/`setInterval` in UI, import boundaries, forbidden packages, no inline disable
+  comments), Claude Code hooks (after edit, before stop), `verify.sh` as the single
+  verification command, and `review-pr` as the merge gate. New comment policy: no comments in product code, TSDoc only on `lib/` exports.
+  Sandboxed agents get decisions through the task text and `docs/decisions/`, never Inkdrop.
 
 - **v0.6.0** — CodeRabbit: team `.coderabbit.yaml` (Coninsa standard, QA check, agents
   can't approve their own PRs), review flow CodeRabbit → Mauro → Mauricio; `hq-team.py`

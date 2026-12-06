@@ -57,14 +57,10 @@ Last run: YYYY-MM-DD · commit <sha> · PR #<n>
 ## 4. Release QA report (end of board / before delivery)
 Mauro assigns a `docs(qa): release report vX.Y.Z` task to Nana. Capture the raw outputs:
 ```bash
-V=vX.Y.Z; mkdir -p docs/qa/reports/$V
-npx tsc --noEmit            2>&1 | tee docs/qa/reports/$V/tsc.log
-npm run lint                2>&1 | tee docs/qa/reports/$V/lint.log
-npx vitest run --reporter=default --reporter=junit \
-  --outputFile.junit=docs/qa/reports/$V/vitest-junit.xml 2>&1 | tee docs/qa/reports/$V/vitest.log
-npm run build               2>&1 | tee docs/qa/reports/$V/build.log
-npm audit --omit=dev        2>&1 | tee docs/qa/reports/$V/audit.log
+bash scripts/checks/verify.sh --log-dir docs/qa/reports/vX.Y.Z
 ```
+It writes `tsc.log`, `eslint.log`, `checks.log`, `vitest.log`, `vitest-junit.xml`,
+`build.log` and `audit.log`.
 Review the logs before committing: no secrets, tokens, connection strings or personal data.
 
 Then write `docs/qa/reports/vX.Y.Z.md`:
@@ -82,7 +78,7 @@ Features and PRs included.
 ## Verification
 | Check | Result | Raw output |
 | tsc --noEmit | ✅ 0 errors | reports/vX.Y.Z/tsc.log |
-| lint | ✅ | … | vitest | ✅ N passed | … | build | ✅ | … | npm audit --omit=dev | ✅ 0 high/critical | … |
+| lint | ✅ | … | team checks | ✅ | … | vitest | ✅ N passed | … | build | ✅ | … | npm audit --omit=dev | ✅ 0 high/critical | … |
 
 ## Authorization matrix
 Routes × roles covered, all allowed/denied as expected (link to QA-*-authz rows).

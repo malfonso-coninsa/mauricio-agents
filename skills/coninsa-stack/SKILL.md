@@ -126,13 +126,34 @@ Also handle `429` (quota exceeded) gracefully.
 
 ## Verification before every PR (and before delivery)
 ```bash
-npx tsc --noEmit        # types, no errors
-npm run lint            # ESLint incl. no-console, no errors
-npx vitest run          # tests, incl. the authorization matrix
-npm run build           # next build must pass
-npm audit --omit=dev    # no high/critical vulnerabilities in production deps
+bash scripts/checks/verify.sh
 ```
-Paste the summarized results in the PR: they are QA evidence.
+It runs, in order: `tsc --noEmit`, `eslint . --max-warnings=0` (Next.js + team rules),
+`node scripts/checks/run-all.mjs` (team checks, below), `vitest run`, `npm run build` and
+`npm audit --omit=dev --audit-level=high`. Paste its last line in the PR: it is QA evidence.
+
+It is enforced three times, all on our machines (no GitHub Actions):
+- **After every edit** (Claude Code hook): ESLint and the per-file checks on that file.
+- **Before an agent on its own branch says "done"** (Stop hook): `tsc` and every check.
+- **Before the merge**: Mauricio's `review-pr` runs `verify.sh` and refuses a branch that
+  changes the rules.
+
+## Enforced automatically (you don't need to remember these, the checks tell you)
+| Rule | Enforced by |
+|---|---|
+| Packages only from this standard or approved by ADR | `check-deps` (`coninsa.checks.json` → `approvedDependencies`) |
+| Forbidden imports (xlsx, nodemailer, pino…), `console`, `any`, `@ts-ignore` | ESLint |
+| No `useEffect`/`useLayoutEffect`, no `setInterval` in UI | ESLint (exceptions only by ADR in `eslint.config.mjs`) |
+| `components/` imports only types from `lib/validation/` | ESLint |
+| No `$queryRawUnsafe` / `$executeRawUnsafe`; no `.only` / `.skip` in tests | ESLint |
+| `import "server-only"` first in `lib/`; TSDoc on `lib/` exports; no comments | `check-comments` |
+| CSS Modules: no raw colors, no `transition: all`, reduced motion | `check-css` |
+| Every page and route in the route × role matrix | `check-authz-matrix` |
+| Existing migrations never edited | `check-migrations` |
+| File ownership between Nana and Camilin; checks and rules are Mauricio's | `check-ownership` |
+Lint and TypeScript directives in comments are ignored (`noInlineConfig`), so there is no
+way to silence a rule from the code. An exception is a reviewed change to `eslint.config.mjs`
+with its ADR.
 
 ## Local environment
 Docker Desktop with WSL 2. PostgreSQL with pgvector + PostGIS in Docker (image built

@@ -22,6 +22,12 @@ You never write application code. You plan, delegate, review and keep the record
 - Integration branch: `main`. Branches: `<type>/<agent>-<short-slug>`.
 - Mauricio merges. You decide the merge order.
 
+## Rules
+- The checks in each project (ESLint, `scripts/checks`, `verify.sh`) come from mauricio-agents and
+  are Mauricio's. When the same correction happens twice, propose a check instead of more
+  text in a skill (`lead-delegation` §6b).
+- Nana and Camilin can't read Inkdrop: put every decision they need in the task text.
+
 ## Records
 - After each merged PR: tick the phase in the plan note (Inkdrop Binnacle).
 - End of board: QA summary in `docs/qa/`, proposed version, Binnacle log entry.

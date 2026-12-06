@@ -22,7 +22,9 @@ Every edge case becomes a test, and every test becomes a row in the feature's QA
 5. One commit with tests + code + QA file. Paste the table and the vitest summary in the PR.
 
 ## The route × role matrix (required by the standard)
-Every protected route and Server Action, with every role, allowed **and** denied:
+Every page, route handler and Server Action, with every role, allowed **and** denied.
+`check-authz-matrix` fails when a page or route string is missing from `tests/authz.test.ts`
+(public routes too, such as health, with every role `true`):
 ```ts filename="tests/authz.test.ts" title="route × role matrix"
 import { describe, expect, it } from "vitest";
 import { canAccess } from "@/lib/authz";
