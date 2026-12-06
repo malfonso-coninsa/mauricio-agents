@@ -117,6 +117,9 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.8.0** — CodeRabbit never pauses incremental reviews
+  (`auto_pause_after_reviewed_commits: 0`); Mauro confirms CodeRabbit reviewed the
+  head commit before handing a PR to Mauricio.
 - **v0.7.0** — The deterministic layer (trust pyramid). `templates/project/`: team checks
   (deps allowlist, ownership map, migrations, comments + TSDoc on `lib/` exports +
   `server-only`, CSS tokens and motion, authz matrix coverage), team ESLint rules (no
@@ -124,7 +127,6 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
   comments), Claude Code hooks (after edit, before stop), `verify.sh` as the single
   verification command, and `review-pr` as the merge gate. New comment policy: no comments in product code, TSDoc only on `lib/` exports.
   Sandboxed agents get decisions through the task text and `docs/decisions/`, never Inkdrop.
-
 - **v0.6.0** — CodeRabbit: team `.coderabbit.yaml` (Coninsa standard, QA check, agents
   can't approve their own PRs), review flow CodeRabbit → Mauro → Mauricio; `hq-team.py`
   keeps models and enables CodeRabbit review.

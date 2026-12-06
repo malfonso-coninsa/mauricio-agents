@@ -84,8 +84,9 @@ An accepted ADR that a worker needs goes into its task text, and the worker save
 `docs/decisions/ADR-<NNN>.md` in that PR: the repo is the only place sandboxed agents can read.
 
 ## 6. Reviewing a worker's PR (before telling Mauricio)
-Order: **CodeRabbit → Mauro → Mauricio**. Wait until CodeRabbit passes (HQ tells you);
-then check what a bot can't judge: scope, the standard, the QA file, the plan. If
+Order: **CodeRabbit → Mauro → Mauricio**. Wait until CodeRabbit passes (HQ tells you)
+and confirm its last review covers the PR's head commit; if not, comment
+`@coderabbitai review` and wait. Then check what a bot can't judge: scope, the standard, the QA file, the plan. If
 CodeRabbit is rate limited or skipped, review fully yourself and say so to Mauricio.
 Settle disputed CodeRabbit threads (author replied with a reason) before approving.
 - `verify.sh` green. It already enforces the table in `coninsa-stack` ("Enforced automatically"),

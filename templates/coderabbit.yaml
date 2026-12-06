@@ -32,6 +32,9 @@ reviews:
     drafts: false
     # The default branch (main) is always reviewed; list only extra branches here.
     base_branches: []
+    # Review every push. The default (5) pauses after 5 reviewed commits, and later
+    # commits reach Mauro and Mauricio unreviewed. 0 = never pause.
+    auto_pause_after_reviewed_commits: 0
     ignore_title_keywords:
       - "WIP"
       - "[skip review]"
