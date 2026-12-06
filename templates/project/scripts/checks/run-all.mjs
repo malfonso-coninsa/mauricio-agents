@@ -39,5 +39,5 @@ if (isMain) {
   const errors = findings.filter((f) => f.level !== "warn");
   if (findings.length) console.log(format(findings));
   console.log(`\nTeam checks: ${errors.length} error(s), ${findings.length - errors.length} warning(s).`);
-  process.exit(errors.length ? 1 : 0);
+  process.exitCode = errors.length ? 1 : 0;
 }

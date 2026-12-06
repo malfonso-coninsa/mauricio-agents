@@ -119,6 +119,9 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.8.3** — Fix: the checks and hooks no longer cut their output when it goes to a pipe
+  (`| grep`, `| tail`, the hooks); they set the exit code instead of exiting early.
+
 - **v0.8.2** — Fixes from the first real project: the check files export named objects (no
   Next.js warning); tests may use `@ts-expect-error` with a description; unsafe raw SQL in
   tests only inside the test database helpers.

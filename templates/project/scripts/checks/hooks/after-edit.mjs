@@ -34,5 +34,5 @@ if (problems.length) {
     `${file} breaks a team rule. Fix the cause (each message says why); do not work around the check.\n\n`
       + problems.join("\n\n"),
   );
-  process.exit(2);
+  process.exitCode = 2;
 }

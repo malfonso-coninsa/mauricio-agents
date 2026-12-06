@@ -66,5 +66,5 @@ if (isMain) {
   for (const line of acceptedNow) console.log(`accepted  ${line}`);
   for (const line of errors) console.log(`ERROR     ${line}`);
   console.log(`\nAudit: ${errors.length} blocking, ${acceptedNow.length} accepted by ADR.`);
-  process.exit(errors.length ? 1 : 0);
+  process.exitCode = errors.length ? 1 : 0;
 }

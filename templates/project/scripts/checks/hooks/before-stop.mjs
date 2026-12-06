@@ -38,5 +38,5 @@ if (problems.length) {
     "Not done yet: the merge gate will fail on these. Fix them, then run bash scripts/checks/verify.sh.\n\n"
       + problems.join("\n\n"),
   );
-  process.exit(2);
+  process.exitCode = 2;
 }
