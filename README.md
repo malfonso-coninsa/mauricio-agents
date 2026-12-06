@@ -119,6 +119,10 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.8.2** — Fixes from the first real project: the check files export named objects (no
+  Next.js warning); tests may use `@ts-expect-error` with a description; unsafe raw SQL in
+  tests only inside the test database helpers.
+
 - **v0.8.1** — `check-audit.mjs` replaces the raw `npm audit` step in `verify.sh`: high and
   critical advisories still fail, except the ones accepted by ADR with a review date in
   `coninsa.checks.json → acceptedAdvisories` (for fixes that would leave the standard).

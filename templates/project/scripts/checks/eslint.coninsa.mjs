@@ -47,6 +47,12 @@ const RAW_SQL = ["$queryRawUnsafe", "$executeRawUnsafe"].map((property) => ({
   message: "Unsafe raw SQL allows injection. Use Prisma, or a parametrized $queryRaw`…` in lib/db/spatial.ts.",
 }));
 
+/**
+ * The only test files allowed to run unsafe raw SQL (schema setup, truncate, search_path):
+ * tests call these helpers instead of writing raw SQL themselves.
+ */
+const TEST_DB_HELPERS = ["tests/helpers/db*.ts", "tests/**/db-helper.ts"];
+
 export const coninsaRules = [
   {
     ignores: [".next/**", "node_modules/**", "coverage/**", ".agents/**", "docs/qa/reports/**", "next-env.d.ts"],
@@ -99,6 +105,19 @@ export const coninsaRules = [
     files: ["**/*.{test,spec}.{ts,tsx}", "tests/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-properties": ["error", ...RAW_SQL, ...TEST_FOCUS],
+      "@typescript-eslint/ban-ts-comment": ["error", {
+        "ts-ignore": true,
+        "ts-nocheck": true,
+        "ts-check": false,
+        "ts-expect-error": "allow-with-description",
+        minimumDescriptionLength: 10,
+      }],
+    },
+  },
+  {
+    files: TEST_DB_HELPERS,
+    rules: {
+      "no-restricted-properties": ["error", ...TEST_FOCUS],
     },
   },
 ];

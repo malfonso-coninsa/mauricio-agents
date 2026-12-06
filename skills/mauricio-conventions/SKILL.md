@@ -19,6 +19,8 @@ So the rule is simple, and the checks enforce it:
   never honored either.
 - **TSDoc is required on everything exported from `lib/`**: it is the contract Camilin and
   the reviewers read. Elsewhere TSDoc is allowed, not required.
+- **In tests only**, `// @ts-expect-error: <why the input is invalid on purpose>` is allowed,
+  to prove that the code rejects bad input. Without a description it fails.
 - **Section banners** are allowed in long files and test files:
   ```ts
   // ----------------------------------------------------------------------

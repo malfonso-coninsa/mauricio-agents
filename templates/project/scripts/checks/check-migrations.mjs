@@ -4,7 +4,7 @@
 
 import { baseRef, changedFiles, finding } from "./lib.mjs";
 
-export default {
+const migrationsCheck = {
   name: "migrations",
   run() {
     const base = baseRef();
@@ -19,3 +19,5 @@ export default {
       ));
   },
 };
+
+export default migrationsCheck;

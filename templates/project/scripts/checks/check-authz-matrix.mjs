@@ -16,7 +16,7 @@ export function routeOf(file) {
   return `/${segments.join("/")}`;
 }
 
-export default {
+const authzMatrixCheck = {
   name: "authz-matrix",
   run() {
     if (isSandbox()) return [];
@@ -40,3 +40,5 @@ export default {
       ));
   },
 };
+
+export default authzMatrixCheck;

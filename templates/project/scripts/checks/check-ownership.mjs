@@ -30,7 +30,7 @@ const OWNERS = {
   ],
 };
 
-export default {
+const ownershipCheck = {
   name: "ownership",
   run() {
     const agent = agentOfBranch(currentBranch());
@@ -64,3 +64,5 @@ export default {
     return findings;
   },
 };
+
+export default ownershipCheck;

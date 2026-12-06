@@ -52,7 +52,7 @@ export function checkCssFile(file) {
   return findings;
 }
 
-export default {
+const cssCheck = {
   name: "css",
   fileLevel: true,
   applies: (file) => file.endsWith(".module.css"),
@@ -60,3 +60,5 @@ export default {
     return files.filter(this.applies).flatMap(checkCssFile);
   },
 };
+
+export default cssCheck;

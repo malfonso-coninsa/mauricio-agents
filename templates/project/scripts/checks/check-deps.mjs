@@ -30,7 +30,7 @@ const FORBIDDEN = {
   "@anthropic-ai/sdk": "Corporate data inside the app is processed only by Gemini.",
 };
 
-export default {
+const depsCheck = {
   name: "deps",
   run() {
     if (!existsSync("package.json")) return [];
@@ -58,3 +58,5 @@ export default {
     return findings;
   },
 };
+
+export default depsCheck;

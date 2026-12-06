@@ -13,6 +13,8 @@ const SCOPE = /^(app|components|lib|tests)\/.+\.(ts|tsx)$|^(middleware|instrumen
 const BANNER_RULE = /^\/\/ -{10,}$/;
 const BANNER_TITLE = /^\/\/ \d+\. [A-Z0-9][A-Z0-9 ×&/(),._-]*$/;
 const IS_TEST = /\.(test|spec)\.(ts|tsx)$/;
+const IS_TEST_FILE = /^tests\/|\.(test|spec)\.(ts|tsx)$/;
+const EXPECT_ERROR = /^\/\/ @ts-expect-error[: —-]+\S.{8,}$/;
 
 const WHY_COMMENT =
   "Code says what; names say intent. A real 'why' goes in TSDoc (@remarks) on an exported lib/ "
@@ -69,6 +71,7 @@ export function checkSourceFile(file, level) {
     if (body.startsWith("/**") && body !== "/**/") continue;
     if (body.startsWith("/// <reference")) continue;
     if (BANNER_RULE.test(body) || BANNER_TITLE.test(body)) continue;
+    if (IS_TEST_FILE.test(file) && EXPECT_ERROR.test(body)) continue;
     const preview = body.replace(/\s+/g, " ").slice(0, 60);
     findings.push(finding(file, lineOf(text, r.pos), `Comment not allowed: ${preview}`, WHY_COMMENT, level));
   }
@@ -101,7 +104,7 @@ export function checkSourceFile(file, level) {
   return findings;
 }
 
-export default {
+const commentsCheck = {
   name: "comments",
   fileLevel: true,
   applies: inScope,
@@ -110,3 +113,5 @@ export default {
     return files.filter(inScope).flatMap((f) => checkSourceFile(f, level));
   },
 };
+
+export default commentsCheck;

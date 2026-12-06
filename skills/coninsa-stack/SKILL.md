@@ -151,7 +151,8 @@ It is enforced three times, all on our machines (no GitHub Actions):
 | Forbidden imports (xlsx, nodemailer, pino…), `console`, `any`, `@ts-ignore` | ESLint |
 | No `useEffect`/`useLayoutEffect`, no `setInterval` in UI | ESLint (exceptions only by ADR in `eslint.config.mjs`) |
 | `components/` imports only types from `lib/validation/` | ESLint |
-| No `$queryRawUnsafe` / `$executeRawUnsafe`; no `.only` / `.skip` in tests | ESLint |
+| No `$queryRawUnsafe` / `$executeRawUnsafe` (tests: only in `tests/helpers/db*.ts` or `tests/**/db-helper.ts`); no `.only` / `.skip` in tests | ESLint |
+| `@ts-ignore` never; `@ts-expect-error` only in tests, with a description | ESLint + `check-comments` |
 | `import "server-only"` first in `lib/`; TSDoc on `lib/` exports; no comments | `check-comments` |
 | CSS Modules: no raw colors, no `transition: all`, reduced motion | `check-css` |
 | Every page and route in the route × role matrix | `check-authz-matrix` |
