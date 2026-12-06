@@ -1,5 +1,8 @@
 {
   "comments": "error",
-  "authzMatrixFiles": ["tests/authz.test.ts"],
-  "approvedDependencies": []
+  "authzMatrixFiles": [
+    "tests/authz.test.ts"
+  ],
+  "approvedDependencies": [],
+  "acceptedAdvisories": []
 }

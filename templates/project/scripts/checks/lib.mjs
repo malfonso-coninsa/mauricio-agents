@@ -117,6 +117,7 @@ export function projectConfig() {
     comments: "error",
     approvedDependencies: [],
     authzMatrixFiles: ["tests/authz.test.ts"],
+    acceptedAdvisories: [],
   };
   const file = path.join(ROOT, "coninsa.checks.json");
   if (!existsSync(file)) return defaults;

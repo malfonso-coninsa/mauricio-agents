@@ -46,7 +46,7 @@ run_step eslint "npx eslint . --max-warnings=0"
 run_step checks "node scripts/checks/run-all.mjs"
 run_step vitest "$VITEST"
 run_step build  "npm run build"
-run_step audit  "npm audit --omit=dev --audit-level=high"
+run_step audit  "node scripts/checks/check-audit.mjs"
 
 echo
 echo "Verification: $SUMMARY"

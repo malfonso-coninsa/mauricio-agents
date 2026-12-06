@@ -63,7 +63,12 @@ Vitest ^4.1 (route × role authorization matrix), `tsx` (seed and scripts), ESLi
 
 ## Dependency rule
 Any package outside these tables is validated with TPI **before** it is added. A package
-with high or critical advisories and no fix is never added. Agents: stop and ask Mauro;
+with high or critical advisories and no fix is never added. When an advisory appears in a
+package the standard itself requires (for example Next or Zod) and the only fix leaves the
+standard, it is an **accepted risk**: Mauro logs an ADR (advisory, real exposure, mitigation,
+TPI notified), and Mauricio adds it to `coninsa.checks.json`:
+`{"id": "GHSA-…", "package": "zod", "adr": "ADR-NNN", "review": "YYYY-MM-DD"}`. After the review
+date the audit fails again, so the risk is looked at, not forgotten. Agents: stop and ask Mauro;
 Mauro logs an ADR and Mauricio asks TPI. This includes dev dependencies (for example
 `@testing-library/react`, `jsdom`) and animation libraries (GSAP).
 
@@ -130,7 +135,8 @@ bash scripts/checks/verify.sh
 ```
 It runs, in order: `tsc --noEmit`, `eslint . --max-warnings=0` (Next.js + team rules),
 `node scripts/checks/run-all.mjs` (team checks, below), `vitest run`, `npm run build` and
-`npm audit --omit=dev --audit-level=high`. Paste its last line in the PR: it is QA evidence.
+`scripts/checks/check-audit.mjs` (no high/critical advisory in production dependencies,
+except the ones accepted by ADR). Paste its last line in the PR: it is QA evidence.
 
 It is enforced three times, all on our machines (no GitHub Actions):
 - **After every edit** (Claude Code hook): ESLint and the per-file checks on that file.

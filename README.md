@@ -105,8 +105,10 @@ and why. Checks cost no context and agents can't talk their way around them:
   refused. No GitHub Actions needed.
 
 Approve an exception: ADR first, then Mauricio edits `eslint.config.mjs` (one block per ADR)
-or adds the package to `coninsa.checks.json`:
-`{"name": "fast-check", "adr": "ADR-004", "tpi": "2026-12-10"}`.
+or `coninsa.checks.json`: a package outside the standard in `approvedDependencies`
+(`{"name": "fast-check", "adr": "ADR-004", "tpi": "2026-12-10"}`), or a known advisory
+without a fix inside the standard in `acceptedAdvisories`
+(`{"id": "GHSA-…", "package": "zod", "adr": "ADR-005", "review": "2027-03-01"}`).
 
 ## How the team evolves
 
@@ -117,6 +119,9 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.8.1** — `check-audit.mjs` replaces the raw `npm audit` step in `verify.sh`: high and
+  critical advisories still fail, except the ones accepted by ADR with a review date in
+  `coninsa.checks.json → acceptedAdvisories` (for fixes that would leave the standard).
 - **v0.8.0** — CodeRabbit never pauses incremental reviews
   (`auto_pause_after_reviewed_commits: 0`); Mauro confirms CodeRabbit reviewed the
   head commit before handing a PR to Mauricio.
