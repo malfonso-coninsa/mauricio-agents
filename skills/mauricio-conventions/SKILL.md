@@ -45,6 +45,12 @@ So the rule is simple, and the checks enforce it:
 function; the commit body; or `docs/decisions/ADR-NNN.md` when it is a team decision.
 The Inkdrop Binnacle is for Mauro and Mauricio: Nana and Camilin can't read it.
 
+**Harvested for Mauricio:** when you delete or move a comment that holds business
+knowledge (Crédito policies, tolerances, bank rules, 🧪/⏳ values, why a number is what it
+is), list it in the PR body under `## Harvested for Mauricio`, with file, line and the
+original text, even if the why also moved to TSDoc or the commit body. It feeds
+Mauricio's Zettelkasten; nothing he needs is lost in a diff.
+
 **When a check blocks you:** fix the cause; the message says why. Never work around it. If you
 think the rule is wrong, tell Mauro: rules change in mauricio-agents, never in your PR.
 

@@ -10,6 +10,9 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# No telemetry from our builds: the sandboxes never get network access for it.
+export NEXT_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1
+
 LOG_DIR=""
 if [[ "${1:-}" == "--log-dir" ]]; then
   LOG_DIR="${2:?--log-dir needs a folder}"

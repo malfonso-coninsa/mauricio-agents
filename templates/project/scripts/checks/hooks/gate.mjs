@@ -9,6 +9,8 @@ import { format, runChecks } from "../run-all.mjs";
 
 /** Runs the gate and returns the problems as text blocks (empty when everything passes). */
 export function runGate() {
+  process.env.NEXT_TELEMETRY_DISABLED = "1";
+  process.env.CHECKPOINT_DISABLE = "1";
   const problems = [];
 
   if (existsSync("node_modules/.bin/tsc")) {

@@ -89,6 +89,10 @@ and confirm its last review covers the PR's head commit; if not, comment
 `@coderabbitai review` and wait. Then check what a bot can't judge: scope, the standard, the QA file, the plan. If
 CodeRabbit is rate limited or skipped, review fully yourself and say so to Mauricio.
 Settle disputed CodeRabbit threads (author replied with a reason) before approving.
+"Ready for Mauricio" means: CodeRabbit's check-run on the PR's **latest commit** is
+`completed`, and you reviewed. `review-pr` checks the CodeRabbit part too and refuses
+otherwise, but don't hand over a PR it would refuse. A PR that deletes comments with
+business knowledge carries its "Harvested for Mauricio" section (`mauricio-conventions` §2).
 - `verify.sh` green. It already enforces the table in `coninsa-stack` ("Enforced automatically"),
   so spend your review on what a machine can't judge:
 - Tests cover the task's edge cases and the matrix rows; external services mocked.
@@ -98,6 +102,14 @@ Settle disputed CodeRabbit threads (author replied with a reason) before approvi
 - Scope: only the files the task listed.
 Send fixes back with `send_message`. When good, tell Mauricio the PR number, the merge
 order and the 2–3 places in the diff worth reading.
+
+## 6a. Proposals for mauricio-agents
+Rules, checks, network domains and skill changes live only in mauricio-agents. When you
+learn one, don't keep it in your memory: write a Binnacle note titled
+"Proposal for mauricio-agents: <short title>" with what (exact text or rule), where
+(skill and section, check, or `hq-team.py` list), why (the case that showed it) and for
+domains which agent needs it. Mauricio adds it to the repo and syncs. `scripts/drift.sh`
+lists anything that drifted from the repo, including agent memories.
 
 ## 6b. A correction becomes a rule
 When you, CodeRabbit or Mauricio make the **same correction twice**, don't add another

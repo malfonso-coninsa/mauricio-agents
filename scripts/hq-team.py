@@ -2,7 +2,14 @@
 """Builds the JSM HQ "team" block from roles/*.md.
 
 Prints JSON you can paste into a project's .jsmhq/config.json (replacing "team"),
-or use --write <project> to update that file in place (a .bak copy is kept).
+or use --write <project> to update that file in place (a .bak copy is kept), or
+--check <project> to list what differs from this repo (roles, skills, network access)
+without changing anything.
+
+Network access lives ONLY here. When a sandbox hits a blocked site, nobody clicks
+"Allow" in HQ: Mauro proposes the domain (what for, which agent), Mauricio adds it
+to the lists below, and --write applies it. --write also removes any "Allow" clicked
+in HQ, because the template's lists replace the project's.
 
 Mauro runs in Local mode: he writes no app code, saves a 1 GB sandbox, and in Local
 mode Claude Code reads your global ~/.claude (CLAUDE.md, skills, Inkdrop MCP).
@@ -139,11 +146,63 @@ def merge_team(current, template):
     return merged
 
 
+def check(project):
+    """Lists how the project's HQ team differs from this repo. Changes nothing.
+
+    Args:
+        project (str): Path of the project.
+
+    Returns:
+        int: Number of differences found.
+    """
+    config_path = Path(project).expanduser() / ".jsmhq" / "config.json"
+    if not config_path.exists():
+        print(f"{config_path} not found.")
+        return 1
+    current = {a.get("id"): a for a in json.loads(config_path.read_text(encoding="utf-8")).get("team", [])}
+    found = 0
+    for agent in build_team():
+        name = agent["id"]
+        mine = current.get(name)
+        if mine is None:
+            print(f"  {name}: missing in HQ")
+            found += 1
+            continue
+        have = (mine.get("sandbox") or {}).get("allow", [])
+        want = agent["sandbox"]["allow"]
+        for domain in sorted(set(have) - set(want)):
+            hint = " (malformed: pasted as a link)" if "[" in domain or "(" in domain else ""
+            print(f"  {name}: network ALLOW not in mauricio-agents: {domain}{hint}")
+            found += 1
+        for domain in sorted(set(want) - set(have)):
+            print(f"  {name}: network allow missing in HQ: {domain}")
+            found += 1
+        if (mine.get("sandbox") or {}).get("deny", []) != agent["sandbox"]["deny"]:
+            print(f"  {name}: network deny list differs")
+            found += 1
+        if sorted(mine.get("skills", [])) != sorted(agent["skills"]):
+            print(f"  {name}: skills differ: HQ {mine.get('skills')} vs repo {agent['skills']}")
+            found += 1
+        if (mine.get("roleMd") or "").strip() != agent["roleMd"]:
+            print(f"  {name}: role text differs from roles/{name}.md")
+            found += 1
+        if mine.get("mode") != agent["mode"]:
+            print(f"  {name}: mode is {mine.get('mode')}, repo says {agent['mode']}")
+            found += 1
+    print(f"HQ team: {found} difference(s) from mauricio-agents."
+          + (" Fix: python3 scripts/hq-team.py --write <project>" if found else ""))
+    return found
+
+
 def main():
-    """Parses arguments and prints or writes the team block."""
+    """Parses arguments and prints, checks or writes the team block."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", metavar="PROJECT", help="update PROJECT/.jsmhq/config.json")
+    parser.add_argument("--check", metavar="PROJECT", help="list differences, change nothing")
     args = parser.parse_args()
+
+    if args.check:
+        raise SystemExit(1 if check(args.check) else 0)
 
     team = build_team()
     if not args.write:

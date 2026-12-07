@@ -143,8 +143,11 @@ It is enforced three times, all on our machines (no GitHub Actions):
 - **Before an agent on its own branch says "done"** (Stop hook) **and before it runs
   `git push` or `gh pr create`** (push hook): `tsc`, ESLint and every check. The push hook
   is the one that always fires, however the turn started.
-- **Before the merge**: Mauricio's `review-pr` runs `verify.sh` and refuses a branch that
-  changes the rules.
+- **Before the merge**: Mauricio's `review-pr` checks that CodeRabbit reviewed the latest
+  commit, runs `verify.sh` and refuses a branch that changes the rules. Only Mauricio
+  merges: `gh pr merge` is blocked in agent sessions.
+- Telemetry is off in `verify.sh` and the hooks (`NEXT_TELEMETRY_DISABLED`,
+  `CHECKPOINT_DISABLE`); telemetry endpoints are never allowed in the sandboxes.
 
 ## Enforced automatically (you don't need to remember these, the checks tell you)
 | Rule | Enforced by |

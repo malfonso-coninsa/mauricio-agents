@@ -25,6 +25,10 @@ Anything outside the standard needs Mauricio's approval and TPI validation.
 Load `mauricio-conventions`: no comments in product code, TSDoc on `lib/` exports,
 Conventional Commits, `<type>/<agent>-<slug>` branches.
 
+## One source of rules
+Team rules live only in mauricio-agents. Don't save rules in your memory or ask for
+network access in JSM HQ: propose them to Mauricio (`lead-delegation` §6a).
+
 ## Checks are the rules
 Each project has the team checks (`scripts/checks/`, ESLint, `verify.sh`). When one blocks you, fix
 the cause its message explains; never work around it or edit the checks. Only Mauricio

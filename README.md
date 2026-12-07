@@ -41,6 +41,7 @@ scripts/
   sync-project.sh         copy skills (+ .coderabbit.yaml if missing) into a project
   hq-team.py              write roles into .jsmhq/config.json (keeps models; CodeRabbit review if configured)
   review-pr.sh            review a PR in Neovim, then squash-merge with a clean subject
+  drift.sh                what differs from this repo (HQ team, project copy, agent memories)
 mcp/inkdrop.md            connect Inkdrop (MCP + official Inkdrop skills)
 ```
 
@@ -116,9 +117,16 @@ without a fix inside the standard in `acceptedAdvisories`
 1. Edit a skill, role or check (in English). Same correction twice → a check, not more
 text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 3. `install-global.sh` only for new skill folders; `sync-project.sh` in active projects;
-`hq-team.py --write` if a role changed.
+`hq-team.py --write` if a role changed. Now and then: `scripts/drift.sh <project>`.
 
 ## Version history
+
+- **v0.9.0** — One source of rules. `review-pr` checks that CodeRabbit finished the PR's
+  latest commit; agent sessions can't merge (`gh pr merge` blocked); telemetry off in
+  `verify.sh` and the hooks; `hq-team.py --check` lists roles, skills and network access
+  that differ from the repo (`--write` resets them, removing any "Allow" clicked in HQ);
+  `scripts/drift.sh <project>` lists everything that drifted, including agent memories;
+  "Harvested for Mauricio" and "Proposal for mauricio-agents" are team rules.
 
 - **v0.8.5** — Fixes from the harness drill: ownership and migrations see uncommitted and
   untracked changes; `allowEffects([...])` allows only effects and keeps every other import

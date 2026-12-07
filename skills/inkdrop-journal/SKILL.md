@@ -14,6 +14,7 @@ for Markdown (and `fill-out-template` for plan notes). Keep notes short.
 |---|---|
 | Implementation plan (one per feature/board) | Decisions, phases mapped to HQ tasks, status, outcome |
 | ADR | One per decision (template in `lead-delegation`), incl. how it is enforced |
+| Proposal for mauricio-agents | A rule, check, domain or skill change for the team repo (`lead-delegation` §6a) |
 | Service-desk requests | What was asked (DB, API, Entra registration, TPI validation), when, status |
 | Board log | Merged PRs, decisions, proposed version, link to the QA report in the repo |
 | Incident | What broke, cause, fix, prevention |

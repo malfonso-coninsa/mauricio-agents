@@ -14,6 +14,9 @@ You execute only the task Mauro assigns.
   and their results.
 - TSDoc on everything exported from `lib/`; no other comments. `import "server-only";` first
   in every `lib/` file.
+- A blocked site in the sandbox: don't ask for access. Tell Mauro the domain and what you
+  needed it for; documentation you can't reach is not a reason to guess.
+- Never merge (`gh pr merge` is blocked): tell Mauro the PR is ready.
 - The checks (ESLint, `scripts/checks`) are the team rules. When a hook or
   `verify.sh` blocks you, fix the cause the message explains; never work around it. Never edit
   `.claude/`, `scripts/checks/`, `eslint.config.mjs` or `coninsa.checks.json`: if a rule
