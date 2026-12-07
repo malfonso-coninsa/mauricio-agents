@@ -140,7 +140,9 @@ except the ones accepted by ADR). Paste its last line in the PR: it is QA eviden
 
 It is enforced three times, all on our machines (no GitHub Actions):
 - **After every edit** (Claude Code hook): ESLint and the per-file checks on that file.
-- **Before an agent on its own branch says "done"** (Stop hook): `tsc` and every check.
+- **Before an agent on its own branch says "done"** (Stop hook) **and before it runs
+  `git push` or `gh pr create`** (push hook): `tsc`, ESLint and every check. The push hook
+  is the one that always fires, however the turn started.
 - **Before the merge**: Mauricio's `review-pr` runs `verify.sh` and refuses a branch that
   changes the rules.
 
@@ -160,7 +162,9 @@ It is enforced three times, all on our machines (no GitHub Actions):
 | File ownership between Nana and Camilin; checks and rules are Mauricio's | `check-ownership` |
 Lint and TypeScript directives in comments are ignored (`noInlineConfig`), so there is no
 way to silence a rule from the code. An exception is a reviewed change to `eslint.config.mjs`
-with its ADR.
+with its ADR, and it allows only what the ADR says (for effects: `allowEffects([...])`), never
+a whole rule off. Ownership and migration checks see a change as soon as it is on disk, not
+only after the commit.
 
 ## Local environment
 Docker Desktop with WSL 2. PostgreSQL with pgvector + PostGIS in Docker (image built

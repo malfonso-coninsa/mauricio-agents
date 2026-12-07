@@ -16,7 +16,7 @@
 # team's CodeRabbit config (.coderabbit.yaml) if it doesn't have one yet, and the
 # deterministic layer from templates/project (v0.7.0):
 #   scripts/checks/**              team checks, verify.sh, ESLint rules, Claude Code hooks (always replaced)
-#   .claude/settings.json          hooks wiring (copied once)
+#   .claude/settings.json          its "hooks" block is the team's (replaced); other keys are kept
 #   eslint.config.mjs              project ESLint, with its ADR exceptions (copied once)
 #   coninsa.checks.json            project settings: approved deps, comment level (copied once)
 # No third-party design or animation skills: Coninsa's standard is the only design source.
@@ -97,9 +97,18 @@ copy_once coninsa.checks.json
 copy_once .claude/settings.json
 copy_once eslint.config.mjs
 
-if ! grep -q "after-edit.mjs" "$PROJECT/.claude/settings.json"; then
-  echo "  ! .claude/settings.json has no team hooks: merge the \"hooks\" block from $TPL/.claude/settings.json"
-fi
+# The "hooks" block is team-owned: replace it, keep any other project setting.
+node -e '
+  const fs = require("fs");
+  const [project, template] = process.argv.slice(1);
+  const mine = JSON.parse(fs.readFileSync(project, "utf8"));
+  const team = JSON.parse(fs.readFileSync(template, "utf8"));
+  if (JSON.stringify(mine.hooks) !== JSON.stringify(team.hooks)) {
+    mine.hooks = team.hooks;
+    fs.writeFileSync(project, JSON.stringify(mine, null, 2) + "\n");
+    console.log("  + .claude/settings.json hooks (replaced, other settings kept)");
+  }
+' "$PROJECT/.claude/settings.json" "$TPL/.claude/settings.json"
 if ! grep -q "coninsaRules" "$PROJECT/eslint.config.mjs"; then
   echo "  ! eslint.config.mjs does not load the team rules: add"
   echo "      import { coninsaRules } from \"./scripts/checks/eslint.coninsa.mjs\";"

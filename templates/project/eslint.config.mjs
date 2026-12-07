@@ -5,7 +5,7 @@
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { FlatCompat } from "@eslint/eslintrc";
-import { coninsaRules } from "./scripts/checks/eslint.coninsa.mjs";
+import { allowEffects, coninsaRules } from "./scripts/checks/eslint.coninsa.mjs";
 
 const compat = new FlatCompat({ baseDirectory: dirname(fileURLToPath(import.meta.url)) });
 
@@ -13,9 +13,6 @@ export default [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   ...coninsaRules,
 
-  // Approved exceptions, one block per ADR. Example:
-  // {
-  //   files: ["components/SearchBox/SearchBox.tsx"],
-  //   rules: { "no-restricted-imports": "off" },   // ADR-004: focus the input on open
-  // },
+  // Approved exceptions, one per ADR. Never turn a whole rule off: allow only what the ADR says.
+  // ...allowEffects(["components/SearchBox/SearchBox.tsx"]),   // ADR-004: focus the input on open
 ];

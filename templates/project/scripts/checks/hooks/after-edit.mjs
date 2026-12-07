@@ -26,7 +26,9 @@ if (/\.(ts|tsx|mjs|js)$/.test(file) && existsSync("node_modules/.bin/eslint")) {
   if (lint.status !== 0) problems.push(`ESLint:\n${lint.stdout}${lint.stderr}`);
 }
 
-const findings = runChecks([file]).filter((f) => f.level !== "warn");
+const all = runChecks([file]);
+const findings = all.filter((f) => f.level !== "warn");
+const warnings = all.filter((f) => f.level === "warn");
 if (findings.length) problems.push(`Team checks:\n${format(findings)}`);
 
 if (problems.length) {
@@ -35,4 +37,12 @@ if (problems.length) {
       + problems.join("\n\n"),
   );
   process.exitCode = 2;
+} else if (warnings.length) {
+  process.stdout.write(JSON.stringify({
+    hookSpecificOutput: {
+      hookEventName: "PostToolUse",
+      additionalContext: `${file} has team warnings (not blocking yet; they will be once the `
+        + `project switches them to errors). Fix them if they are in code your task touches:\n${format(warnings)}`,
+    },
+  }));
 }

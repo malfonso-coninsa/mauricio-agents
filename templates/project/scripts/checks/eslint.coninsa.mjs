@@ -36,6 +36,27 @@ function restrictedImports(paths = [], patterns = []) {
   return ["error", { paths: [...FORBIDDEN_PACKAGES, ...paths], patterns }];
 }
 
+/**
+ * Config block that allows `useEffect` / `useLayoutEffect` in these files only, keeping every
+ * other import restriction (forbidden packages, @prisma/client, lib/ boundaries). Use it in the
+ * project's eslint.config.mjs for an exception approved by ADR:
+ *
+ *   ...allowEffects(["components/Policies/PolicyTable.tsx"]),  // ADR-022
+ */
+export function allowEffects(files) {
+  const withoutEffects = UI_IMPORTS.filter((p) => p.name !== "react");
+  const inComponents = files.filter((f) => f.startsWith("components/"));
+  const elsewhere = files.filter((f) => !f.startsWith("components/"));
+  const blocks = [];
+  if (inComponents.length) {
+    blocks.push({ files: inComponents, rules: { "no-restricted-imports": restrictedImports(withoutEffects, COMPONENT_PATTERNS) } });
+  }
+  if (elsewhere.length) {
+    blocks.push({ files: elsewhere, rules: { "no-restricted-imports": restrictedImports(withoutEffects) } });
+  }
+  return blocks;
+}
+
 const TEST_FOCUS = ["describe", "it", "test"].flatMap((object) => ["only", "skip"].map((property) => ({
   object,
   property,

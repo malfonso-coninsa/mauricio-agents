@@ -99,7 +99,8 @@ a script in `templates/project/scripts/checks/`, with a message that says what t
 and why. Checks cost no context and agents can't talk their way around them:
 
 - **After every edit** (Claude Code hook): ESLint + per-file checks on that file.
-- **Before an agent says "done"** on its branch (Stop hook): `tsc` + all checks.
+- **Before an agent says "done"** on its branch (Stop hook) and **before `git push` /
+  `gh pr create`** (push hook): `tsc` + ESLint + all checks.
 - **Before the merge** (`review-pr`, on my machine): `scripts/checks/verify.sh` runs tsc,
   ESLint, checks, Vitest, build and npm audit, and an agent branch that changes the rules is
   refused. No GitHub Actions needed.
@@ -118,6 +119,14 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 `hq-team.py --write` if a role changed.
 
 ## Version history
+
+- **v0.8.5** — Fixes from the harness drill: ownership and migrations see uncommitted and
+  untracked changes; `allowEffects([...])` allows only effects and keeps every other import
+  restriction; a push / PR hook runs the full gate (tsc, ESLint, checks) before `git push`
+  and `gh pr create`, so it works however the turn started; the Stop hook runs ESLint too;
+  the edit hook shows team warnings to the agent without blocking; the audit lists accepted
+  advisories that npm no longer reports; sync replaces the team `hooks` block in
+  `.claude/settings.json` and keeps the rest.
 
 - **v0.8.4** — Ownership: `tests/ui/**` belongs to Camilin (UI tests change with the UI);
   the rest of `tests/**` stays Nana's. The more specific owner wins in `check-ownership`.

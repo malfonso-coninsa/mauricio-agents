@@ -86,15 +86,23 @@ export function baseRef() {
 }
 
 /**
- * Files changed on this branch since it left the base: [{ status, file }].
+ * Files changed on this branch since it left the base: [{ status, file }]. Includes
+ * committed, staged and unstaged changes and new untracked files, so an edit counts as
+ * soon as it is on disk, not only after the commit.
  */
 export function changedFiles(base) {
-  const out = git(["diff", "--name-status", "--no-renames", `${base}...HEAD`]);
-  if (out === null) return [];
-  return out.split("\n").filter(Boolean).map((line) => {
+  const forkPoint = (git(["merge-base", base, "HEAD"]) || "").trim() || base;
+  const changes = new Map();
+  const diff = git(["diff", "--name-status", "--no-renames", forkPoint]) ?? "";
+  for (const line of diff.split("\n").filter(Boolean)) {
     const [status, file] = line.split("\t");
-    return { status, file };
-  });
+    changes.set(file, { status, file });
+  }
+  const untracked = git(["ls-files", "--others", "--exclude-standard"]) ?? "";
+  for (const file of untracked.split("\n").filter(Boolean)) {
+    if (!changes.has(file)) changes.set(file, { status: "A", file });
+  }
+  return [...changes.values()];
 }
 
 export function currentBranch() {

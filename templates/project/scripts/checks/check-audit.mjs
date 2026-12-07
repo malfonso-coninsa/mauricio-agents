@@ -57,13 +57,18 @@ export function evaluate(found, accepted, today = new Date().toISOString().slice
       acceptedNow.push(`${adv.id} (${adv.pkg}) accepted by ${ok.adr} until ${ok.review ?? "—"}`);
     }
   }
-  return { errors, acceptedNow };
+  const foundIds = new Set(found.map((a) => a.id));
+  const unused = accepted.filter((a) => !foundIds.has(a.id))
+    .map((a) => `${a.id} (${a.package ?? "?"}, ${a.adr}) is accepted but npm no longer reports it: `
+      + "Mauricio can remove it from coninsa.checks.json and note it in the ADR.");
+  return { errors, acceptedNow, unused };
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
-  const { errors, acceptedNow } = evaluate(advisories(audit()), projectConfig().acceptedAdvisories ?? []);
+  const { errors, acceptedNow, unused } = evaluate(advisories(audit()), projectConfig().acceptedAdvisories ?? []);
   for (const line of acceptedNow) console.log(`accepted  ${line}`);
+  for (const line of unused) console.log(`unused    ${line}`);
   for (const line of errors) console.log(`ERROR     ${line}`);
   console.log(`\nAudit: ${errors.length} blocking, ${acceptedNow.length} accepted by ADR.`);
   process.exitCode = errors.length ? 1 : 0;
