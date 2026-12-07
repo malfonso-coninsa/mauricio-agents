@@ -45,7 +45,7 @@ Done when:
 |---|---|
 | `lib/**`, `prisma/**`, `middleware.ts`, `instrumentation.ts` | `components/**`, `styles/tokens.css`, `public/**` |
 | `app/api/**`, `app/**/actions.ts` | `app/**/page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `*.module.css` |
-| `tests/authz.test.ts`, `tests/lib/**` | `components/**/*.test.ts` |
+| `tests/**` (except `tests/ui/**`) | `tests/ui/**` (UI tests), `components/**/*.test.ts` |
 | `docs/qa/<feature>/server.md`, `docs/qa/reports/**` | `docs/qa/<feature>/ui.md`, `docs/qa/evidence/**` |
 | `.env.example`, `docker-compose.yml`, `Dockerfile` | `PRODUCT.md`, `DESIGN.md` |
 

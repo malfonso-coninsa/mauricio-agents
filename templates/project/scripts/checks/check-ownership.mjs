@@ -11,6 +11,14 @@ const MAURICIO_ONLY = [
   "coninsa.checks.json", ".coderabbit.yaml", "CLAUDE.md", ".jsmhq/**",
 ];
 
+/**
+ * Paths carved out of a broader owner: checked first, so the more specific owner wins
+ * (tests/ui/** is Camilin's even though the rest of tests/** is Nana's).
+ */
+const SPECIFIC = {
+  camilin: ["tests/ui/**"],
+};
+
 /** Either agent, but only when the task names the file. */
 const SHARED = [
   "package.json", "package-lock.json", "next.config.ts", "tsconfig.json", "vitest.config.{ts,mts}",
@@ -27,8 +35,16 @@ const OWNERS = {
     "components/**", "styles/**", "public/**", "app/**/page.tsx", "app/**/layout.tsx",
     "app/**/loading.tsx", "app/**/error.tsx", "app/**/not-found.tsx", "app/**/template.tsx",
     "app/**/*.css", "docs/qa/*/ui.md", "docs/qa/evidence/**", "PRODUCT.md", "DESIGN.md",
+    ...SPECIFIC.camilin,
   ],
 };
+
+/** The agent that owns a file, or null when the map doesn't cover it. */
+export function ownerOf(file) {
+  for (const [agent, globs] of Object.entries(SPECIFIC)) if (matchesAny(file, globs)) return agent;
+  for (const [agent, globs] of Object.entries(OWNERS)) if (matchesAny(file, globs)) return agent;
+  return null;
+}
 
 const ownershipCheck = {
   name: "ownership",
@@ -45,9 +61,9 @@ const ownershipCheck = {
           "These files are the team rules and the checks themselves. If a rule blocks you and you "
             + "think it is wrong, revert this file and tell Mauro why; he decides with Mauricio.",
         ));
-      } else if (matchesAny(file, SHARED) || matchesAny(file, OWNERS[agent])) {
+      } else if (matchesAny(file, SHARED) || ownerOf(file) === agent) {
         continue;
-      } else if (matchesAny(file, OWNERS[other])) {
+      } else if (ownerOf(file) === other) {
         findings.push(finding(
           file, 1, `${agent} changed a file owned by ${other}.`,
           "One owner per file means two agents never collide. Revert it and ask Mauro for a task "

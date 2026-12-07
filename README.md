@@ -119,6 +119,9 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.8.4** — Ownership: `tests/ui/**` belongs to Camilin (UI tests change with the UI);
+  the rest of `tests/**` stays Nana's. The more specific owner wins in `check-ownership`.
+
 - **v0.8.3** — Fix: the checks and hooks no longer cut their output when it goes to a pipe
   (`| grep`, `| tail`, the hooks); they set the exit code instead of exiting early.
 
