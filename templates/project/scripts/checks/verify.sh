@@ -13,6 +13,18 @@ cd "$(git rev-parse --show-toplevel)"
 # No telemetry from our builds: the sandboxes never get network access for it.
 export NEXT_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1
 
+# Project variables for verification (coninsa.checks.json → buildEnv). They win over
+# .env.local, so a local setting (for example AUTH_ADAPTER=dev) can't break or bend the gate.
+if [[ -f coninsa.checks.json ]]; then
+  while IFS= read -r pair; do
+    [[ -n "$pair" ]] && export "${pair%%=*}=${pair#*=}" && echo "env     ${pair%%=*}=${pair#*=} (coninsa.checks.json buildEnv)"
+  done < <(node -e '
+    const env = JSON.parse(require("fs").readFileSync("coninsa.checks.json", "utf8")).buildEnv ?? {};
+    for (const [k, v] of Object.entries(env)) {
+      if (/^[A-Z_][A-Z0-9_]*$/.test(k)) console.log(`${k}=${String(v).replace(/\n/g, " ")}`);
+    }')
+fi
+
 LOG_DIR=""
 if [[ "${1:-}" == "--log-dir" ]]; then
   LOG_DIR="${2:?--log-dir needs a folder}"

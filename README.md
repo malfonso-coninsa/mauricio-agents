@@ -121,6 +121,11 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.9.1** — Fixes from the first real `review-pr`: the checks judge only the PR's commits
+  there (`CHECK_COMMITTED_ONLY=1`), so Mauricio's own uncommitted files are never blamed on
+  the agent, and `review-pr` lists them; `verify.sh` exports `buildEnv` from
+  `coninsa.checks.json`, so a local `.env.local` (like `AUTH_ADAPTER=dev`) can't break the build.
+
 - **v0.9.0** — One source of rules. `review-pr` checks that CodeRabbit finished the PR's
   latest commit; agent sessions can't merge (`gh pr merge` blocked); telemetry off in
   `verify.sh` and the hooks; `hq-team.py --check` lists roles, skills and network access

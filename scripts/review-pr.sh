@@ -25,6 +25,14 @@ set -euo pipefail
 
 PR="${1:?usage: review-pr <pr-number>}"
 
+# Your own uncommitted work travels with gh pr checkout and could end up in the review.
+DIRTY="$(git status --porcelain)"
+if [[ -n "$DIRTY" ]]; then
+  echo "Note: your working tree has uncommitted changes (they are not part of PR #$PR):"
+  sed 's/^/     /' <<<"$DIRTY"
+  echo "     The checks only judge the PR's commits; commit or stash these when you can."
+fi
+
 TITLE="$(gh pr view "$PR" --json title -q .title)"
 BASE="$(gh pr view "$PR" --json baseRefName -q .baseRefName)"
 
@@ -67,7 +75,7 @@ elif [[ -f scripts/checks/verify.sh ]]; then
     npm ci --no-audit --no-fund >/dev/null
   fi
   echo "Verifying PR #$PR..."
-  bash scripts/checks/verify.sh || VERIFY_OK=0
+  CHECK_COMMITTED_ONLY=1 CHECK_BASE="origin/$BASE" bash scripts/checks/verify.sh || VERIFY_OK=0
 else
   echo "(no scripts/checks/verify.sh in this project yet: run sync-project.sh)"
 fi

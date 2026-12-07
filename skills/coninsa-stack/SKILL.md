@@ -146,6 +146,8 @@ It is enforced three times, all on our machines (no GitHub Actions):
 - **Before the merge**: Mauricio's `review-pr` checks that CodeRabbit reviewed the latest
   commit, runs `verify.sh` and refuses a branch that changes the rules. Only Mauricio
   merges: `gh pr merge` is blocked in agent sessions.
+- `verify.sh` exports the project's `buildEnv` from `coninsa.checks.json` (for example
+  `{"AUTH_ADAPTER": ""}`), so a developer's `.env.local` can't change the result.
 - Telemetry is off in `verify.sh` and the hooks (`NEXT_TELEMETRY_DISABLED`,
   `CHECKPOINT_DISABLE`); telemetry endpoints are never allowed in the sandboxes.
 

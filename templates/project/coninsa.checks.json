@@ -4,5 +4,6 @@
     "tests/authz.test.ts"
   ],
   "approvedDependencies": [],
-  "acceptedAdvisories": []
+  "acceptedAdvisories": [],
+  "buildEnv": {}
 }

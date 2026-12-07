@@ -88,10 +88,20 @@ export function baseRef() {
 /**
  * Files changed on this branch since it left the base: [{ status, file }]. Includes
  * committed, staged and unstaged changes and new untracked files, so an edit counts as
- * soon as it is on disk, not only after the commit.
+ * soon as it is on disk, not only after the commit (what an agent needs in its sandbox).
+ *
+ * With CHECK_COMMITTED_ONLY=1 (set by review-pr) only the commits count: on Mauricio's
+ * machine, uncommitted files are his, not the PR author's.
  */
 export function changedFiles(base) {
   const forkPoint = (git(["merge-base", base, "HEAD"]) || "").trim() || base;
+  if (process.env.CHECK_COMMITTED_ONLY === "1") {
+    const committed = git(["diff", "--name-status", "--no-renames", `${forkPoint}..HEAD`]) ?? "";
+    return committed.split("\n").filter(Boolean).map((line) => {
+      const [status, file] = line.split("\t");
+      return { status, file };
+    });
+  }
   const changes = new Map();
   const diff = git(["diff", "--name-status", "--no-renames", forkPoint]) ?? "";
   for (const line of diff.split("\n").filter(Boolean)) {
@@ -126,6 +136,7 @@ export function projectConfig() {
     approvedDependencies: [],
     authzMatrixFiles: ["tests/authz.test.ts"],
     acceptedAdvisories: [],
+    buildEnv: {},
   };
   const file = path.join(ROOT, "coninsa.checks.json");
   if (!existsSync(file)) return defaults;
