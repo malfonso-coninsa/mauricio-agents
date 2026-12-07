@@ -25,13 +25,28 @@ export function runChecks(onlyFiles) {
   return checks.flatMap((check) => check.run(files).map((f) => ({ ...f, check: check.name })));
 }
 
-export function format(findings) {
-  return findings
-    .map((f) => `${f.level === "warn" ? "warn " : "ERROR"} [${f.check}] ${f.file}:${f.line}  ${f.message}\n      why: ${f.why}`)
-    .join("\n");
+/**
+ * Formats findings for people and agents. Each explanation ("why") is printed once, under
+ * the first finding that has it; later findings with the same why point back to it.
+ * With `limit`, only the first findings are listed and the rest are counted (hooks use it
+ * so an agent's context gets the lesson, not hundreds of repeated lines).
+ */
+export function format(findings, { limit = Infinity } = {}) {
+  const seen = new Map();
+  const shown = findings.slice(0, limit);
+  const lines = shown.map((f) => {
+    const head = `${f.level === "warn" ? "warn " : "ERROR"} [${f.check}] ${f.file}:${f.line}  ${f.message}`;
+    if (seen.has(f.why)) return `${head}  (why: see #${seen.get(f.why)})`;
+    seen.set(f.why, seen.size + 1);
+    return `${head}\n      why #${seen.size}: ${f.why}`;
+  });
+  if (findings.length > shown.length) {
+    lines.push(`… and ${findings.length - shown.length} more. Full list: node scripts/checks/run-all.mjs`);
+  }
+  return lines.join("\n");
 }
 
-const isMain = import.meta.url === pathToFileURL(process.argv[1]).href;
+const isMain = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const i = process.argv.indexOf("--files");
   const onlyFiles = i === -1 ? null : process.argv.slice(i + 1);

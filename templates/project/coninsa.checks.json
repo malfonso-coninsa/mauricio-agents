@@ -1,4 +1,5 @@
 {
+  "qa": "repo",
   "comments": "error",
   "authzMatrixFiles": [
     "tests/authz.test.ts"

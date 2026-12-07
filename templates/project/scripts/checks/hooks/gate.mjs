@@ -20,11 +20,11 @@ export function runGate() {
 
   if (existsSync("node_modules/.bin/eslint")) {
     const lint = spawnSync("node_modules/.bin/eslint", [".", "--max-warnings=0"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
-    if (lint.status !== 0) problems.push(`ESLint:\n${lint.stdout.split("\n").slice(0, 60).join("\n")}${lint.stderr}`);
+    if (lint.status !== 0) problems.push(`ESLint:\n${lint.stdout.split("\n").slice(0, 30).join("\n")}${lint.stderr}`);
   }
 
   const findings = runChecks(null).filter((f) => f.level !== "warn");
-  if (findings.length) problems.push(`Team checks:\n${format(findings)}`);
+  if (findings.length) problems.push(`Team checks:\n${format(findings, { limit: 20 })}`);
 
   return problems;
 }

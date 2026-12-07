@@ -74,8 +74,19 @@ elif [[ -f scripts/checks/verify.sh ]]; then
     echo "Installing dependencies (npm ci)..."
     npm ci --no-audit --no-fund >/dev/null
   fi
+  # Judge the PR with the CURRENT team rules of the base branch, not the copy the branch
+  # carried when it was created (safe: the guard above proved the PR didn't change them).
+  RULE_FILES=(scripts/checks eslint.config.mjs coninsa.checks.json)
+  if [[ -z "$RULES_CHANGED" ]]; then
+    git checkout "origin/$BASE" -- "${RULE_FILES[@]}" 2>/dev/null \
+      && echo "Rules: using the team rules from origin/$BASE."
+  fi
   echo "Verifying PR #$PR..."
   CHECK_COMMITTED_ONLY=1 CHECK_BASE="origin/$BASE" bash scripts/checks/verify.sh || VERIFY_OK=0
+  # Put the PR's own files back, so the branch is exactly as the author pushed it.
+  git reset -q HEAD -- "${RULE_FILES[@]}" 2>/dev/null || true
+  git checkout -q HEAD -- "${RULE_FILES[@]}" 2>/dev/null || true
+  git clean -fdq -- scripts/checks 2>/dev/null || true
 else
   echo "(no scripts/checks/verify.sh in this project yet: run sync-project.sh)"
 fi

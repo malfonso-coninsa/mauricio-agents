@@ -11,6 +11,11 @@ with tags, and delivered with the code.
 
 Language: English, unless the project's CLAUDE.md sets `QA language: es` (TPI's choice).
 
+**Where QA lives is a project choice:** `coninsa.checks.json → "qa"`. With `"repo"` (default)
+everything below applies. With `"inkdrop"`, PRs carry no `docs/qa/` file: the worker runs
+`bash scripts/checks/verify.sh --log-dir <folder>` and pastes the test summary in the PR,
+and Mauro writes the QA note in Inkdrop from those logs (the sandboxes can't reach Inkdrop).
+
 ## 1. Structure
 ```
 docs/qa/

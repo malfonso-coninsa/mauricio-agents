@@ -29,7 +29,7 @@ if (/\.(ts|tsx|mjs|js)$/.test(file) && existsSync("node_modules/.bin/eslint")) {
 const all = runChecks([file]);
 const findings = all.filter((f) => f.level !== "warn");
 const warnings = all.filter((f) => f.level === "warn");
-if (findings.length) problems.push(`Team checks:\n${format(findings)}`);
+if (findings.length) problems.push(`Team checks:\n${format(findings, { limit: 20 })}`);
 
 if (problems.length) {
   process.stderr.write(
@@ -42,7 +42,7 @@ if (problems.length) {
     hookSpecificOutput: {
       hookEventName: "PostToolUse",
       additionalContext: `${file} has team warnings (not blocking yet; they will be once the `
-        + `project switches them to errors). Fix them if they are in code your task touches:\n${format(warnings)}`,
+        + `project switches them to errors). Fix them if they are in code your task touches:\n${format(warnings, { limit: 10 })}`,
     },
   }));
 }

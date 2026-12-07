@@ -121,6 +121,13 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.9.2** — Quieter and current. Each explanation ("why") is printed once, and hooks list
+  at most 20 findings plus a count, so agents get the lesson without hundreds of repeated
+  lines; `review-pr` judges every PR with the base branch's current rules (unless the PR
+  itself changes them on purpose); `"qa": "repo" | "inkdrop"` in `coninsa.checks.json`, and
+  sync removes CodeRabbit's docs/qa check for Inkdrop projects; workers answer a CodeRabbit
+  round in one push.
+
 - **v0.9.1** — Fixes from the first real `review-pr`: the checks judge only the PR's commits
   there (`CHECK_COMMITTED_ONLY=1`), so Mauricio's own uncommitted files are never blamed on
   the agent, and `review-pr` lists them; `verify.sh` exports `buildEnv` from

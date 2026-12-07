@@ -18,7 +18,7 @@
 #   scripts/checks/**              team checks, verify.sh, ESLint rules, Claude Code hooks (always replaced)
 #   .claude/settings.json          its "hooks" block is the team's (replaced); other keys are kept
 #   eslint.config.mjs              project ESLint, with its ADR exceptions (copied once)
-#   coninsa.checks.json            project settings: approved deps, comment level (copied once)
+#   coninsa.checks.json            project settings: qa location, approved deps, comment level (copied once)
 # No third-party design or animation skills: Coninsa's standard is the only design source.
 set -euo pipefail
 
@@ -94,6 +94,14 @@ copy_once() {
   fi
 }
 copy_once coninsa.checks.json
+
+# Where QA lives is a project choice (coninsa.checks.json → "qa": "repo" | "inkdrop").
+# With Inkdrop, CodeRabbit must not ask every PR for a docs/qa/ file.
+if grep -q '"qa": *"inkdrop"' "$PROJECT/coninsa.checks.json" 2>/dev/null \
+  && grep -q 'name: "QA file updated"' "$PROJECT/.coderabbit.yaml" 2>/dev/null; then
+  sed -i.bak '/^  pre_merge_checks:/,/^[a-z]/{/^[a-z]/!d}' "$PROJECT/.coderabbit.yaml" && rm -f "$PROJECT/.coderabbit.yaml.bak"
+  echo "  + .coderabbit.yaml: docs/qa check removed (qa: inkdrop)"
+fi
 copy_once .claude/settings.json
 copy_once eslint.config.mjs
 
