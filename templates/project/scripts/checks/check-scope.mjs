@@ -1,11 +1,12 @@
 /**
- * One module at a time, zones only on their own branch (v0.10.0).
+ * One module at a time, zones and integrations only on their own branch (v0.10.0).
  *
  * On an agent branch (`<type>/nana-…`, `<type>/camilin-…`) only the active module
  * (coninsa.checks.json → activeModule) and the files every task may name (SHARED in
- * check-ownership) can change. A zone changes only on its own branch,
+ * check-ownership) can change. A zone or integration changes only on its own branch,
  * `<type>/<agent>-<zone>-<slug>`, used by one of its owners; that branch may also touch the
- * active module, nothing else. Without "modules" or "zones" in the config this check is off.
+ * active module, nothing else. Without modules, zones or integrations in the config this
+ * check is off.
  *
  * Per file (the edit hook, before any commit) and per branch (changedFiles(), which respects
  * CHECK_COMMITTED_ONLY in review-pr).
@@ -20,7 +21,7 @@ const OTHER_MODULE =
   + "task of that module; switching the active module is Mauricio's decision (scripts/set-module.sh).";
 
 function zoneWhy(zone) {
-  return `Every module depends on ${zone.name}, so it changes only in a task made for it, on a branch like `
+  return `Every module may use ${zone.name}, so it changes only in a task made for it, on a branch like `
     + `feat/${zone.owners[0]}-${zone.name}-<slug> (owners: ${zone.owners.join(", ")}). Revert it and tell Mauro `
     + `what you need from ${zone.name}.`;
 }

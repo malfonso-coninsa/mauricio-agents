@@ -1,10 +1,12 @@
 /**
- * Modules and zones (v0.10.0): which part of the app a file belongs to, who may change it
- * on which branch, and what it may import.
+ * Modules, zones and integrations (v0.10.0): which part of the app a file belongs to, who may
+ * change it on which branch, and what it may import.
  *
- * Read from coninsa.checks.json. Without "modules" or "zones" there, loadScopes() returns
- * null and every check behaves exactly as in v0.9.2. Shared by the team checks and the
- * ESLint rules (eslint.coninsa.mjs), so both judge a file the same way. Node only.
+ * Read from coninsa.checks.json. Without "modules", "zones" or "integrations" there,
+ * loadScopes() returns null and every check behaves exactly as in v0.9.2. Shared by the team
+ * checks and the ESLint rules (eslint.coninsa.mjs), so both judge a file the same way. An
+ * integration is a zone with a few more settings (mode, transport, inbound, outbox,
+ * sensitiveFields): adding one is configuration only. Node only.
  */
 
 import { existsSync, statSync } from "node:fs";
@@ -22,7 +24,15 @@ const DEFAULT_WARNINGS = {
   shared: "affects every module.",
   assistant: "changes the AI engine of every assistant.",
   messaging: "changes how and to whom messages are sent.",
+  sinco: "changes how the app writes to the ERP.",
+  analytics: "changes what data the app reads from the analytics platform.",
+  alianza: "touches payment data.",
+  whatsapp: "changes the message channel with customers.",
 };
+
+/** Valid integration settings. "tbd" = not decided yet (an ADR decides it). */
+export const MODES = ["read", "write", "read-write", "tbd"];
+export const TRANSPORTS = ["sql", "http"];
 
 const CODE_EXT = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const EXTENSIONS = [".ts", ".tsx", ".mts", ".js", ".mjs", ".jsx"];
@@ -60,21 +70,30 @@ function normalize(name, kind, raw = {}) {
     hosts: asList(raw.hosts),
     warning: kind === "module" ? null
       : raw.warning ?? DEFAULT_WARNINGS[name] ?? `changes the "${name}" ${kind}, which every module may use.`,
+    mode: raw.mode ?? null,
+    transport: raw.transport ?? null,
+    inbound: raw.inbound === true,
+    outbox: raw.outbox === true,
+    sensitiveFields: asList(raw.sensitiveFields),
+    methods: raw.methods ? asList(raw.methods).map((m) => String(m).toUpperCase()) : null,
+    webhookRoutes: raw.webhookRoutes ? asList(raw.webhookRoutes) : [`app/api/webhooks/${name}/**/route.ts`],
+    webhookFactory: raw.webhookFactory ?? "createWebhookHandler",
     raw,
   };
 }
 
 /**
- * Reads the modules and zones of the project.
+ * Reads the modules, zones and integrations of the project.
  *
  * @param config - The parsed coninsa.checks.json (defaults to the project's).
  * @returns `{ active, scopes, aliases }`, or null when the project declares none (v0.9.2 behavior).
  */
 export function loadScopes(config = projectConfig()) {
-  if (!config.modules && !config.zones) return null;
+  if (!config.modules && !config.zones && !config.integrations) return null;
   const scopes = [
     ...Object.entries(config.modules ?? {}).map(([name, raw]) => normalize(name, "module", raw)),
     ...Object.entries(config.zones ?? {}).map(([name, raw]) => normalize(name, "zone", raw)),
+    ...Object.entries(config.integrations ?? {}).map(([name, raw]) => normalize(name, "integration", raw)),
   ];
   return { active: config.activeModule ?? null, scopes, aliases: config.importAliases ?? { "@/": "" } };
 }
@@ -165,7 +184,7 @@ export function branchZone(branch, s) {
  * @returns The path without the module or shared prefix.
  */
 export function layerPath(file) {
-  return file.replace(/^modules\/[^/]+\//, "").replace(/^shared\//, "");
+  return file.replace(/^(?:modules|integrations)\/[^/]+\//, "").replace(/^shared\//, "");
 }
 
 /**
@@ -239,9 +258,15 @@ export function importViolation(fromFile, spec, s) {
     return `${label(to)} is imported only by ${to.importableBy.join(", ")}. Go through `
       + `${to.importableBy.join(" or ")}: it applies the rules every use of ${to.name} needs.`;
   }
+  if (from?.kind === "integration" && to.name !== BASE_ZONE) {
+    return `${label(from)} imports ${label(to)}. Integrations import only from ${BASE_ZONE}: each one `
+      + "talks to one outside system, and the module that needs two of them combines them.";
+  }
   if (!isContract(target, to)) {
-    return `"${spec}" is inside ${label(to)}. Import its contract (${contractText(to)}): the contract is `
-      + "what its owner keeps stable; the inside can change any day.";
+    const why = to.outbox
+      ? "its contract queues typed actions in the outbox (retries, audit); the client inside is never called directly."
+      : "the contract is what its owner keeps stable; the inside can change any day.";
+    return `"${spec}" is inside ${label(to)}. Import its contract (${contractText(to)}): ${why}`;
   }
   return null;
 }
@@ -303,6 +328,14 @@ export function configProblems(s) {
     for (const user of scope.importableBy ?? []) {
       if (!s.scopes.some((x) => x.name === user)) add(`${label(scope)}: importableBy names "${user}", which is not a module or zone.`);
     }
+  }
+  for (const integration of s.scopes.filter((x) => x.kind === "integration")) {
+    const { mode, transport } = integration;
+    if (!mode) add(`${label(integration)} has no "mode" (read, write, read-write, or tbd until an ADR decides).`);
+    else if (!MODES.includes(mode)) add(`${label(integration)}: mode "${mode}" is not one of ${MODES.join(", ")}.`);
+    else if (mode === "tbd") add(`${label(integration)}: mode to be decided by ADR.`, "warn");
+    if (transport && !TRANSPORTS.includes(transport)) add(`${label(integration)}: transport "${transport}" is not sql or http.`);
+    if (integration.outbox && !integration.contract.length) add(`${label(integration)} uses an outbox but has no contract.`);
   }
   if (modules.length && !s.active) add("\"modules\" is set but \"activeModule\" is not.");
   if (s.active) {

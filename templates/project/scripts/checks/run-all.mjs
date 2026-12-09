@@ -13,12 +13,14 @@ import comments from "./check-comments.mjs";
 import css from "./check-css.mjs";
 import deps from "./check-deps.mjs";
 import migrations from "./check-migrations.mjs";
+import integrations from "./check-integrations.mjs";
 import ownership from "./check-ownership.mjs";
 import scope from "./check-scope.mjs";
+import sensitive from "./check-sensitive.mjs";
 import { pathToFileURL } from "node:url";
 import { listFiles } from "./lib.mjs";
 
-const CHECKS = [deps, ownership, scope, migrations, comments, css, authzMatrix];
+const CHECKS = [deps, ownership, scope, migrations, comments, css, authzMatrix, integrations, sensitive];
 
 /**
  * Runs the team checks.
