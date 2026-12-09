@@ -14,15 +14,24 @@ import css from "./check-css.mjs";
 import deps from "./check-deps.mjs";
 import migrations from "./check-migrations.mjs";
 import ownership from "./check-ownership.mjs";
+import scope from "./check-scope.mjs";
 import { pathToFileURL } from "node:url";
 import { listFiles } from "./lib.mjs";
 
-const CHECKS = [deps, ownership, migrations, comments, css, authzMatrix];
+const CHECKS = [deps, ownership, scope, migrations, comments, css, authzMatrix];
 
+/**
+ * Runs the team checks.
+ *
+ * @param onlyFiles - Files to check with the per-file checks only (the edit hook), or null for
+ *   every check on the whole project.
+ * @returns The findings, each with its check's name.
+ */
 export function runChecks(onlyFiles) {
   const files = onlyFiles ?? listFiles();
   const checks = onlyFiles ? CHECKS.filter((c) => c.fileLevel) : CHECKS;
-  return checks.flatMap((check) => check.run(files).map((f) => ({ ...f, check: check.name })));
+  const options = { only: Boolean(onlyFiles) };
+  return checks.flatMap((check) => check.run(files, options).map((f) => ({ ...f, check: check.name })));
 }
 
 /**

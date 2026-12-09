@@ -5,11 +5,19 @@
  * - Allowed: TSDoc blocks, and section banners in long files and tests.
  * - Required: TSDoc on everything exported from lib/ (the contract Camilin reads).
  * - Also: `import "server-only"` first in every lib/ file.
+ * - With modules and zones (v0.10.0) the same holds inside `modules/<name>/` and `shared/`
+ *   (their lib/ is server code too), and in `integrations/**` and every `assistant/` or
+ *   `messaging/` folder, which are server-only.
  */
 
 import { finding, lineOf, loadTypeScript, projectConfig, read } from "./lib.mjs";
+import { layerPath, loadScopes } from "./scopes.mjs";
 
-const SCOPE = /^(app|components|lib|tests)\/.+\.(ts|tsx)$|^(middleware|instrumentation)\.ts$/;
+const SCOPED = Boolean(loadScopes(projectConfig()));
+const SCOPE = SCOPED
+  ? /^(app|components|lib|tests|assistant|messaging)\/.+\.(ts|tsx)$|^(middleware|instrumentation)\.ts$/
+  : /^(app|components|lib|tests)\/.+\.(ts|tsx)$|^(middleware|instrumentation)\.ts$/;
+const SERVER_ONLY = SCOPED ? /^(lib|assistant|messaging)\// : /^lib\//;
 const BANNER_RULE = /^\/\/ -{10,}$/;
 const BANNER_TITLE = /^\/\/ \d+\. [A-Z0-9][A-Z0-9 ×&/(),._-]*$/;
 const IS_TEST = /\.(test|spec)\.(ts|tsx)$/;
@@ -21,8 +29,13 @@ const WHY_COMMENT =
   + "function, in the commit body, or in docs/decisions/ADR-NNN.md. Lint and TypeScript "
   + "directives in comments are never honored.";
 
+function layered(file) {
+  if (!SCOPED) return file;
+  return file.startsWith("integrations/") ? `lib/${file}` : layerPath(file);
+}
+
 function inScope(file) {
-  return SCOPE.test(file) && !file.endsWith(".d.ts");
+  return SCOPE.test(layered(file)) && !file.endsWith(".d.ts");
 }
 
 /** All comment ranges of a file, without the false positives a regex would give. */
@@ -76,7 +89,7 @@ export function checkSourceFile(file, level) {
     findings.push(finding(file, lineOf(text, r.pos), `Comment not allowed: ${preview}`, WHY_COMMENT, level));
   }
 
-  if (file.startsWith("lib/") && !IS_TEST.test(file)) {
+  if (SERVER_ONLY.test(layered(file)) && !IS_TEST.test(file) && !IS_TEST_FILE.test(layered(file))) {
     const first = sf.statements[0];
     const hasServerOnly = first && ts.isImportDeclaration(first)
       && first.moduleSpecifier.text === "server-only";

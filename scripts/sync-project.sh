@@ -18,7 +18,8 @@
 #   scripts/checks/**              team checks, verify.sh, ESLint rules, Claude Code hooks (always replaced)
 #   .claude/settings.json          its "hooks" block is the team's (replaced); other keys are kept
 #   eslint.config.mjs              project ESLint, with its ADR exceptions (copied once)
-#   coninsa.checks.json            project settings: qa location, approved deps, comment level (copied once)
+#   coninsa.checks.json            project settings: qa location, approved deps, comment level,
+#                                  modules, zones and integrations (copied once, never overwritten)
 # No third-party design or animation skills: Coninsa's standard is the only design source.
 set -euo pipefail
 
@@ -121,6 +122,14 @@ if ! grep -q "coninsaRules" "$PROJECT/eslint.config.mjs"; then
   echo "  ! eslint.config.mjs does not load the team rules: add"
   echo "      import { coninsaRules } from \"./scripts/checks/eslint.coninsa.mjs\";"
   echo "    and spread ...coninsaRules after the Next.js configs (see $TPL/eslint.config.mjs)"
+fi
+# Modules, zones and integrations (v0.10.0) live only in the project's coninsa.checks.json,
+# which sync never overwrites. Their import boundaries need one line in eslint.config.mjs.
+if grep -qE '"(modules|zones|integrations)" *:' "$PROJECT/coninsa.checks.json" 2>/dev/null \
+  && ! grep -q "boundaries()" "$PROJECT/eslint.config.mjs"; then
+  echo "  ! coninsa.checks.json declares modules/zones/integrations but eslint.config.mjs doesn't"
+  echo "    enforce their boundaries: import { boundaries } from ./scripts/checks/eslint.coninsa.mjs"
+  echo "    and add ...boundaries(), right after ...coninsaRules (see $TPL/eslint.config.mjs)"
 fi
 
 VERSION="$(git -C "$REPO" describe --tags --always --dirty 2>/dev/null || echo unknown)"

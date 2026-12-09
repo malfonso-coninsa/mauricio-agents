@@ -10,8 +10,10 @@
 #   2. Opens Neovim with :CodeDiff between the merge-base and HEAD, so you see exactly
 #      what the PR changes (not unrelated commits on the base branch).
 #   3. The gate: CodeRabbit must have finished reviewing the PR's latest commit, an agent
-#      branch must not change the rules it is checked against, and the team verification
-#      (scripts/checks/verify.sh) must pass. Nothing runs on GitHub.
+#      branch must not change the rules it is checked against nor a module that is not the
+#      active one, and the team verification (scripts/checks/verify.sh) must pass. Nothing
+#      runs on GitHub. Projects with modules and zones also get the active module and one
+#      warning per zone the PR touches, right before Neovim.
 #   4. When you quit Neovim, asks: merge / request changes / leave it.
 #      Merge = squash with subject "<conventional header> (#N)", "[TASK-ID] " removed,
 #      so your base branch keeps one clean commit per PR. HQ still sees the PR as merged
@@ -64,7 +66,8 @@ esac
 # Gate 2: the agent's branch must not change the team rules, and verification must pass.
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
 RULES_CHANGED="$(git diff --name-only "$MERGE_BASE" HEAD -- scripts/checks .claude .agents \
-  eslint.config.mjs coninsa.checks.json .coderabbit.yaml CLAUDE.md)"
+  eslint.config.mjs coninsa.checks.json .coderabbit.yaml ':(glob)**/CLAUDE.md')"
+SCOPE_REPORT=""
 if [[ -n "$RULES_CHANGED" && "$BRANCH" =~ ^[a-z]+/(nana|camilin)- ]]; then
   echo "!! This agent branch changes the team rules (only Mauricio changes them):"
   sed 's/^/     /' <<<"$RULES_CHANGED"
@@ -81,6 +84,16 @@ elif [[ -f scripts/checks/verify.sh ]]; then
     git checkout "origin/$BASE" -- "${RULE_FILES[@]}" 2>/dev/null \
       && echo "Rules: using the team rules from origin/$BASE."
   fi
+  # Modules and zones (v0.10.0): the active module and what the PR touches, shown before
+  # Neovim. Changing a module that isn't active is refused, like changing the rules.
+  if [[ -f scripts/checks/scope-report.mjs ]]; then
+    SCOPE_RC=0
+    SCOPE_REPORT="$(CHECK_COMMITTED_ONLY=1 CHECK_BASE="origin/$BASE" node scripts/checks/scope-report.mjs)" || SCOPE_RC=$?
+    if [[ "$SCOPE_RC" -eq 3 && "$BRANCH" =~ ^[a-z]+/(nana|camilin)- ]]; then
+      echo "!! This agent branch changes a module that is not the active one."
+      VERIFY_OK=0
+    fi
+  fi
   echo "Verifying PR #$PR..."
   CHECK_COMMITTED_ONLY=1 CHECK_BASE="origin/$BASE" bash scripts/checks/verify.sh || VERIFY_OK=0
   # Put the PR's own files back, so the branch is exactly as the author pushed it.
@@ -94,6 +107,10 @@ fi
 echo
 echo "PR #$PR: $TITLE  (base: $BASE)"
 gh pr view "$PR" --json body -q .body | head -n 40
+if [[ -n "$SCOPE_REPORT" ]]; then
+  echo
+  echo "$SCOPE_REPORT"
+fi
 echo
 read -r -p "Press Enter to open Neovim..." _
 

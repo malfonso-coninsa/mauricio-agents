@@ -5,6 +5,10 @@
  * The message is the lesson: it says what to do instead and why.
  */
 
+import path from "node:path";
+import { projectConfig } from "./lib.mjs";
+import { envViolation, hostViolation, importViolation, loadScopes } from "./scopes.mjs";
+
 const FORBIDDEN_PACKAGES = [
   { name: "xlsx", message: "SheetJS has unfixed vulnerabilities. Use read-excel-file / write-excel-file." },
   { name: "nodemailer", message: "Use Azure Communication Services Email through the outbox (lib/outbox)." },
@@ -31,6 +35,11 @@ const COMPONENT_PATTERNS = [
       + "(a Server Component), so nothing server-only can reach the browser.",
   },
 ];
+
+const SET_INTERVAL = {
+  name: "setInterval",
+  message: "No imperative timers in the UI: motion is CSS; refresh is a Server Action or revalidatePath.",
+};
 
 function restrictedImports(paths = [], patterns = []) {
   return ["error", { paths: [...FORBIDDEN_PACKAGES, ...paths], patterns }];
@@ -74,6 +83,108 @@ const RAW_SQL = ["$queryRawUnsafe", "$executeRawUnsafe"].map((property) => ({
  */
 const TEST_DB_HELPERS = ["tests/helpers/db*.ts", "tests/**/db-helper.ts"];
 
+function projectFile(context) {
+  const cwd = context.cwd ?? context.getCwd();
+  const file = context.filename ?? context.getFilename();
+  return path.relative(cwd, file).split(path.sep).join("/");
+}
+
+function scopesOf(context) {
+  return loadScopes(context.settings?.coninsaChecks ?? projectConfig());
+}
+
+const boundariesRule = {
+  meta: { type: "problem", schema: [], docs: { description: "Module and zone import boundaries (coninsa.checks.json)" } },
+  create(context) {
+    const s = scopesOf(context);
+    if (!s) return {};
+    const file = projectFile(context);
+    const checkImport = (node) => {
+      if (node?.type !== "Literal" || typeof node.value !== "string") return;
+      const message = importViolation(file, node.value, s);
+      if (message) context.report({ node, message });
+    };
+    const checkHost = (node, text) => {
+      const message = hostViolation(file, text, s);
+      if (message) context.report({ node, message });
+    };
+    return {
+      ImportDeclaration: (node) => checkImport(node.source),
+      ExportNamedDeclaration: (node) => checkImport(node.source),
+      ExportAllDeclaration: (node) => checkImport(node.source),
+      ImportExpression: (node) => checkImport(node.source),
+      CallExpression: (node) => {
+        if (node.callee.type === "Identifier" && node.callee.name === "require") checkImport(node.arguments[0]);
+      },
+      Literal: (node) => {
+        if (typeof node.value === "string") checkHost(node, node.value);
+      },
+      TemplateElement: (node) => checkHost(node, node.value.raw),
+    };
+  },
+};
+
+const envScopeRule = {
+  meta: { type: "problem", schema: [], docs: { description: "Zone environment variables stay in their zone" } },
+  create(context) {
+    const s = scopesOf(context);
+    if (!s) return {};
+    const file = projectFile(context);
+    const check = (node, name) => {
+      const message = envViolation(file, name, s);
+      if (message) context.report({ node, message });
+    };
+    return {
+      Identifier: (node) => check(node, node.name),
+      Literal: (node) => {
+        if (typeof node.value === "string") check(node, node.value);
+      },
+    };
+  },
+};
+
+const coninsaPlugin = { meta: { name: "coninsa" }, rules: { boundaries: boundariesRule, "env-scope": envScopeRule } };
+
+/**
+ * Config blocks with the module and zone boundaries of coninsa.checks.json (v0.10.0): imports
+ * only through contracts, zones never importing modules, `importableBy`, packages and API
+ * hosts reserved to a zone, and each zone's `envPrefix` variables read only inside it.
+ * Returns no blocks when the project declares no modules or zones, so it is safe in every
+ * project. Use it in eslint.config.mjs right after `...coninsaRules`:
+ *
+ *   ...boundaries(),
+ *
+ * @param config - The parsed coninsa.checks.json (defaults to the project's).
+ * @returns ESLint flat-config blocks.
+ */
+export function boundaries(config = projectConfig()) {
+  if (!loadScopes(config)) return [];
+  const scopedPatterns = [{
+    group: [
+      "@/lib/*", "!@/lib/validation", "@/lib/*/**", "!@/lib/validation/**",
+      "@/modules/*/lib/*", "!@/modules/*/lib/validation", "@/modules/*/lib/*/**", "!@/modules/*/lib/validation/**",
+      "@/shared/lib/*", "!@/shared/lib/validation", "@/shared/lib/*/**", "!@/shared/lib/validation/**",
+    ],
+    message: COMPONENT_PATTERNS[0].message,
+  }];
+  return [
+    {
+      files: ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+      ignores: ["scripts/checks/**", "eslint.config.mjs"],
+      plugins: { coninsa: coninsaPlugin },
+      settings: { coninsaChecks: config },
+      rules: { "coninsa/boundaries": "error", "coninsa/env-scope": "error" },
+    },
+    {
+      files: ["modules/*/components/**/*.{ts,tsx}", "shared/components/**/*.{ts,tsx}"],
+      rules: {
+        "no-restricted-imports": restrictedImports(UI_IMPORTS, scopedPatterns),
+        "no-restricted-globals": ["error", SET_INTERVAL],
+      },
+    },
+  ];
+}
+
 export const coninsaRules = [
   {
     ignores: [".next/**", "node_modules/**", "coverage/**", ".agents/**", "docs/qa/reports/**", "next-env.d.ts"],
@@ -105,9 +216,7 @@ export const coninsaRules = [
     files: ["app/**/*.tsx", "components/**/*.tsx"],
     rules: {
       "no-restricted-imports": restrictedImports(UI_IMPORTS),
-      "no-restricted-globals": ["error",
-        { name: "setInterval", message: "No imperative timers in the UI: motion is CSS; refresh is a Server Action or revalidatePath." },
-      ],
+      "no-restricted-globals": ["error", SET_INTERVAL],
     },
   },
   {
