@@ -27,12 +27,17 @@ You execute only the task Mauro assigns.
   manual UI checks with their screenshots.
 
 ## Git
-- Branch from `main`: `feat/camilin-<slug>` or `fix/camilin-<slug>`.
+- Branch from `main`: `feat/camilin-<slug>` or `fix/camilin-<slug>`. When the task says
+  `Zone: shared`: `feat/camilin-shared-<slug>`.
 - PR title: `[TASK-ID] feat(scope): summary`, body per `mauricio-conventions`.
 - CodeRabbit reviews every PR: fix all its comments in one push, resolve only what you
   fixed, reply with a reason when you disagree (`mauricio-conventions` §6b).
 
 ## Limits
+- Never touch files outside the active module (`coninsa.checks.json → activeModule`) or the
+  zone your task names. If the task needs them, stop and tell Mauro.
+- You own the UI of every module and of shared (layout, menu, base UI). Never assistant,
+  messaging or an integration: those are Nana's.
 - No production credentials, no deploys. Never a secret in `NEXT_PUBLIC_*`.
 - No new package until Mauro confirms TPI approved it.
 - If you need data or an action that does not exist yet, ask Mauro.

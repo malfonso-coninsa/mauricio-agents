@@ -62,6 +62,9 @@ think the rule is wrong, tell Mauro: rules change in mauricio-agents, never in y
 ## 4. Branches
 `<type>/<agent>-<short-slug>` from `main`: `feat/nana-entra-login`,
 `fix/camilin-search-empty-state`. One task = one branch = one PR.
+A task for a zone or integration (`Zone:` in the task) starts its slug with that name:
+`feat/nana-sinco-outbox`, `feat/camilin-shared-menu`. Those names are reserved: a module task
+never starts its slug with one.
 
 ## 5. Commits — Conventional Commits
 ```

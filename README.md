@@ -35,12 +35,14 @@ templates/
     scripts/checks/       team checks, verify.sh, ESLint rules, Claude Code hooks (replaced on sync)
     .claude/settings.json hooks wiring (copied once)
     eslint.config.mjs     project ESLint + ADR exceptions (copied once)
-    coninsa.checks.json   approved deps (with ADR), comment level (copied once)
+    coninsa.checks.json   approved deps (with ADR), comment level, modules/zones/integrations (copied once)
+  module/CLAUDE.md        example of a module's CLAUDE.md (what it is, contract, data, assistant)
 scripts/
   install-global.sh       symlink CLAUDE.md + skills into ~/.claude and ~/.agents
   sync-project.sh         copy skills (+ .coderabbit.yaml if missing) into a project
   hq-team.py              write roles into .jsmhq/config.json (keeps models; CodeRabbit review if configured)
   review-pr.sh            review a PR in Neovim, then squash-merge with a clean subject
+  set-module.sh           switch a project's active module (Mauricio only)
   drift.sh                what differs from this repo (HQ team, project copy, agent memories)
 mcp/inkdrop.md            connect Inkdrop (MCP + official Inkdrop skills)
 ```
@@ -112,6 +114,138 @@ or `coninsa.checks.json`: a package outside the standard in `approvedDependencie
 without a fix inside the standard in `acceptedAdvisories`
 (`{"id": "GHSA-…", "package": "zod", "adr": "ADR-005", "review": "2027-03-01"}`).
 
+## Modules, zones and integrations
+
+An app can grow into several **modules** (perfilador, cartera…). One team builds **one module
+at a time**, on top of **zones** every module shares (`shared`, `assistant`, `messaging`) and
+**integrations** with outside systems (`sinco`, `analytics`, `alianza`, `whatsapp`…). It all
+lives in the project's `coninsa.checks.json` (Mauricio only; sync never overwrites it). It is
+optional: without `modules`, `zones` and `integrations` every check behaves exactly as v0.9.2.
+With a single module it works the same, so an app per module (if TPI asks) needs nothing new.
+
+**Modules.** `"modules": { "<name>": { "paths": [globs], "contract": "<file>" | [files] } }` and
+`"activeModule": "<name>"`. The most specific glob wins, so both layouts work:
+
+```jsonc
+// Today: perfilador at the root (lib/, components/, app/, tests/…)
+"activeModule": "perfilador",
+"modules": { "perfilador": { "paths": ["**"], "contract": [] } }
+
+// Later: new modules in their own folders; perfilador can stay at the root
+"activeModule": "cartera",
+"modules": {
+  "perfilador": { "paths": ["**"], "contract": "lib/perfilador.ts" },
+  "cartera": { "paths": ["modules/cartera/**", "app/(cartera)/**"], "contract": "modules/cartera/index.ts" }
+}
+```
+
+Inside `modules/<name>/` and `shared/` the folders mean what they mean at the root (`lib/` is
+Nana's, `components/` and `tests/ui/` are Camilin's, `assistant/` is Nana's): one ownership map
+for every module. Each module may keep a `CLAUDE.md` (`templates/module/CLAUDE.md`).
+
+**Zones.** `"zones": { "<zone>": { "paths", "contract", "owners", "envPrefix", "importableBy",
+"packages", "hosts", "warning" } }`. Never a module, never the active module. `owners` defaults
+to `["nana"]` (`shared`: both, split by layer). `packages` and `hosts` are reserved to the zone
+(`@google/genai` and `generativelanguage.googleapis.com` for `assistant`). `warning` is what
+review-pr shows; the defaults are the texts below.
+
+**Integrations.** `"integrations": { "<name>": { "paths", "contract", "owners", "envPrefix",
+"mode": "read" | "write" | "read-write" | "tbd", "transport": "sql" | "http", "inbound",
+"outbox", "importableBy", "sensitiveFields", "methods", "webhookRoutes", "webhookFactory" } }`.
+An integration is a zone with these extra settings, so a new one is configuration only.
+
+| Rule | Enforced by |
+|---|---|
+| Agent branches change only the active module (plus SHARED files such as `package.json`); hook on save, before any commit | `check-scope` |
+| A zone or integration changes only on `<type>/<agent>-<zone>-<slug>`, used by one of its `owners`; that branch may touch the zone and the active module | `check-scope` |
+| Imports only through a contract; zones never import modules; `importableBy`; integrations import only `shared`; `packages` / `hosts` reserved | ESLint `coninsa/boundaries` (`boundaries()` in `eslint.config.mjs`) |
+| `envPrefix` variables (`process.env.SINCO_URL`, `{ GEMINI_API_KEY }`, schema keys) only inside their zone | ESLint `coninsa/env-scope` |
+| `mode: "read"` + `sql`: no INSERT, UPDATE, DELETE, MERGE, CREATE, DROP, ALTER, TRUNCATE in strings or `.sql` files; `methods` (read + http = GET, HEAD) | `check-integrations` |
+| `inbound`: every handler in `webhookRoutes` (default `app/api/webhooks/<name>/**/route.ts`) is `export const POST = createWebhookHandler(...)` from the contract, and the matrix has the route as `"public-signed"` | `check-integrations` |
+| `sensitiveFields` never logged (anywhere) nor persisted outside the integration (Prisma writes, `schema.prisma`) | `check-sensitive` |
+| PRs: active module, what the PR touches, one warning per zone; an agent PR that changes another module is refused | `review-pr` |
+
+Limits worth knowing. `check-sensitive` reads names, not data flow: an alias
+(`const n = p.cardNumber; logger.info({ n })`), a spread (`{ ...payment }`) or a computed key gets
+through, and another system's field with the same name is blocked too; the contract should hand
+modules masked values so the real field never reaches them. `env-scope` also blocks a constant
+that merely starts with a reserved prefix (rename it). The SQL check is by keyword, so a string
+like "Update failed" inside a read-only SQL integration is blocked; the real protection is a
+read-only database user. Imports are resolved for `@/` (`importAliases` in the config) and
+relative paths.
+
+**Switching module** is Mauricio's call: `scripts/set-module.sh <project> <module>` validates the
+name, commits `coninsa.checks.json` on main and prints the push command. A one-off change in
+another module is a switch and a switch back. Mauro asks at the start of every session:
+"Today we work on <module>, do you confirm?".
+
+Default review-pr warnings: shared "affects every module" · assistant "changes the AI engine
+of every assistant" · messaging "changes how and to whom messages are sent" · sinco "changes how
+the app writes to the ERP" · analytics "changes what data the app reads from the analytics
+platform" · alianza "touches payment data" · whatsapp "changes the message channel with customers".
+
+### Recipe: the perfilador today (don't apply it blindly; read the notes)
+
+```json
+"activeModule": "perfilador",
+"modules": {
+  "perfilador": { "paths": ["**"], "contract": [] }
+},
+"zones": {
+  "shared": {
+    "paths": ["lib/auth/**", "lib/authz/**", "lib/validation/session.ts", "lib/logger.ts", "lib/env.ts",
+      "middleware.ts", "app/layout.tsx", "app/(app)/layout.tsx", "app/(app)/actions.ts", "app/login/**",
+      "app/api/auth/**", "components/AppShell/**", "styles/**", "public/**", "tests/auth/**", "tests/stubs/**",
+      "tests/logger.test.ts", "tests/env.test.ts", "tests/navigation.test.ts", "tests/ui/nav-boundary.test.ts",
+      "shared/**"],
+    "contract": ["lib/auth/index.ts", "lib/auth/permissions.ts", "lib/auth/authorize.ts",
+      "lib/validation/session.ts", "lib/logger.ts", "components/AppShell/AppShell.tsx",
+      "components/AppShell/Forbidden.tsx", "components/AppShell/messages.ts",
+      "components/AppShell/navigation.ts"],
+    "owners": ["nana", "camilin"]
+  },
+  "assistant": {
+    "paths": ["lib/ai/provider.ts", "shared/assistant/**"], "contract": "lib/ai/provider.ts",
+    "owners": ["nana"], "envPrefix": "GEMINI_", "packages": ["@google/genai"],
+    "hosts": ["generativelanguage.googleapis.com", "aiplatform.googleapis.com"]
+  },
+  "messaging": {
+    "paths": ["shared/messaging/**", "app/api/webhooks/whatsapp/**"],
+    "contract": "shared/messaging/index.ts", "owners": ["nana"]
+  }
+},
+"integrations": {
+  "sinco": { "paths": ["integrations/sinco/**"], "contract": "integrations/sinco/index.ts", "owners": ["nana"],
+    "envPrefix": "SINCO_", "mode": "write", "transport": "http", "outbox": true, "methods": ["POST"] },
+  "analytics": { "paths": ["integrations/analytics/**"], "contract": "integrations/analytics/index.ts",
+    "owners": ["nana"], "envPrefix": "ANALYTICS_", "mode": "read", "transport": "sql" },
+  "alianza": { "paths": ["integrations/alianza/**"], "contract": "integrations/alianza/index.ts",
+    "owners": ["nana"], "envPrefix": "ALIANZA_", "mode": "tbd",
+    "sensitiveFields": ["cardNumber", "cvv", "cvc", "cardExpiry", "accountNumber", "bankAccount"],
+    "note": "Mode by ADR. If the data can arrive through the analytics platform, use analytics instead of a direct integration." },
+  "whatsapp": { "paths": ["integrations/whatsapp/**"], "contract": "integrations/whatsapp/index.ts",
+    "owners": ["nana"], "envPrefix": "WHATSAPP_", "mode": "read-write", "transport": "http",
+    "inbound": true, "importableBy": ["messaging"] }
+}
+```
+
+Notes on the recipe (dry-run on a copy of the perfilador at v0.9.2):
+- It leaves one real finding: `lib/parameters/action.ts` imports `@/lib/auth/session`, an
+  inside file of shared. Fix it first (import `getSession` from `@/lib/auth`, which already
+  re-exports it) in a normal perfilador task, before adding `boundaries()`.
+- `assistant` is `lib/ai/provider.ts`, not `lib/ai/**`: `lib/ai/plan-summary.ts` imports
+  perfilador code (copy, validation), so as a zone it would break "zones never import modules".
+  It is the perfilador's assistant and stays in the module (later `modules/perfilador/assistant/`).
+- The WhatsApp webhook route is in `messaging`: messaging handles inbound messages (BAJA,
+  ASESOR… before any AI) and is the only part allowed to import `whatsapp`.
+- Route permissions (`lib/auth/permissions.ts`) and the route × role matrix are `shared`: a new
+  perfilador route is a shared task (Nana, `feat/nana-shared-…`) that may also touch the module.
+- `lib/env.ts` validates every variable in one schema. Keep `GEMINI_*`, `SINCO_*`… out of it:
+  each zone validates its own variables (env-scope blocks those names anywhere else).
+- `prisma/` stays in the perfilador module. When a second module needs tables, decide by ADR
+  (for example one Prisma schema file per module).
+- `lib/authz/` doesn't exist today (authorization lives in `lib/auth/`); the glob is harmless.
+
 ## How the team evolves
 
 1. Edit a skill, role or check (in English). Same correction twice → a check, not more
@@ -120,6 +254,17 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 `hq-team.py --write` if a role changed. Now and then: `scripts/drift.sh <project>`.
 
 ## Version history
+
+- **v0.10.0** — Modules, zones and integrations, all optional in `coninsa.checks.json`. One
+  active module at a time (`check-scope`, on save too; `scripts/set-module.sh` is Mauricio's);
+  zones (`shared`, `assistant`, `messaging`) and integrations (`sinco`, `analytics`, `alianza`,
+  `whatsapp`, or any new one by config only) change only on `<type>/<agent>-<zone>-<slug>` by
+  their owners; ESLint `boundaries()` keeps imports on contracts, zones off modules, `@google/genai`
+  in the assistant and `<PREFIX>_*` variables in their zone; read-only SQL, HTTP methods,
+  signed webhooks (`createWebhookHandler`) and sensitive fields are checked; `review-pr` shows
+  the active module and one warning per zone, and refuses agent PRs on another module. Mauro
+  confirms the module every session; tasks carry `Module:` and `Zone:`; assistant and messaging
+  architecture rules in `coninsa-stack`.
 
 - **v0.9.2** — Quieter and current. Each explanation ("why") is printed once, and hooks list
   at most 20 findings plus a count, so agents get the lesson without hundreds of repeated

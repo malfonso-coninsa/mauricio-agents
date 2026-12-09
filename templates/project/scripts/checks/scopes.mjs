@@ -115,7 +115,9 @@ export function label(scope) {
  * @returns The files, or a hint when none is declared.
  */
 export function contractText(scope) {
-  return scope.contract.length ? scope.contract.join(", ") : "none declared yet: ask Mauro";
+  if (!scope.contract.length) return "none declared yet: ask Mauro";
+  if (scope.contract.length <= 3) return scope.contract.join(", ");
+  return `${scope.contract.slice(0, 3).join(", ")} and ${scope.contract.length - 3} more in coninsa.checks.json`;
 }
 
 function literalPrefix(glob) {

@@ -25,6 +25,11 @@ Anything outside the standard needs Mauricio's approval and TPI validation.
 Load `mauricio-conventions`: no comments in product code, TSDoc on `lib/` exports,
 Conventional Commits, `<type>/<agent>-<slug>` branches.
 
+## One module at a time
+In apps with modules, work only in the active module (`coninsa.checks.json → activeModule`)
+and, on a zone branch, in that zone. Switching modules is Mauricio's decision
+(`scripts/set-module.sh`); Mauro confirms the module with him at the start of every session.
+
 ## One source of rules
 Team rules live only in mauricio-agents. Don't save rules in your memory or ask for
 network access in JSM HQ: propose them to Mauricio (`lead-delegation` §6a).

@@ -96,6 +96,46 @@ Mauro logs an ADR and Mauricio asks TPI. This includes dev dependencies (for exa
 Cross-cutting rule: nothing in `lib/` reaches the browser — no secrets, no data access,
 no authorization logic in client code.
 
+## Modules, zones and integrations (apps with several modules)
+One app, several **modules** (perfilador, cartera…), built one at a time. A module may live at
+the root (today's perfilador) or in `modules/<name>/` + `app/(<name>)/`; inside
+`modules/<name>/` and `shared/` the folders mean the same as at the root (`lib/` is server,
+`components/` is UI). It must work the same with one module per app, if TPI asks for that.
+- **Zones** every module shares: `shared` (Entra ID login and roles, layout, menu, base UI),
+  `assistant` (the single AI engine) and `messaging` (the only way out for messages to people).
+  Zones never import modules.
+- **Integrations** (`integrations/<name>/`): one outside system each (Sinco ERP, the analytics
+  platform, Alianza payments, WhatsApp), with a mode (read / write / read-write), its own
+  `<NAME>_*` environment variables and a contract. Writes to an ERP go through an outbox
+  (typed actions, retries, audit). Integrations import only from shared, never each other.
+- A part is used from outside **only through its contract** (declared in
+  `coninsa.checks.json`). A new analytics view, Sinco action, Alianza endpoint or WhatsApp
+  template is an ADR first.
+- The analytics views belong to another team: the app only reads them (SELECT).
+
+### The assistant (architecture rules of the app's code)
+- One engine (`assistant` zone): the Gemini client, conversations, guardrails, masking of
+  personal data, audit. Only it imports `@google/genai` or calls the Gemini API and reads
+  `GEMINI_*`.
+- Each module declares its assistant in its own folder (`modules/<name>/assistant/`) through
+  the engine's contract: its prompt, its knowledge and **its tools**. The engine rejects any
+  tool the assistant did not declare.
+- Figures, dates and links come **only from tools** (code), never from the model (the three AI
+  conditions below still hold).
+- A conversation is bound to one assistant from birth, by its entry point (the page or
+  channel it started from). No AI "router" picks the assistant.
+- The perfilador assistant uses only knowledge marked ✅ (validated).
+
+### Messaging (architecture rules of the app's code)
+- Every message to a person goes out through `messaging`; WhatsApp is reached only from it.
+- Opt-out and keywords (BAJA, ASESOR, AYUDA…) are handled **by code before any AI** sees the
+  message.
+- Consent is recorded per channel and per purpose, with proof (date, origin), and checked
+  before every send.
+- There is always a way to reach a human.
+- The legal rules (Ley 1581 de 2012, Ley 2300 de 2023) are defined by Legal; the code applies
+  what Legal decides and never interprets the law on its own.
+
 ## Environment variables
 `.env.local` holds real values locally and is git-ignored. `.env.example` lists every
 name with empty or sample values and **is** committed. In Azure, values come from Key
@@ -165,6 +205,11 @@ It is enforced three times, all on our machines (no GitHub Actions):
 | Every page and route in the route × role matrix | `check-authz-matrix` |
 | Existing migrations never edited | `check-migrations` |
 | File ownership between Nana and Camilin; checks and rules are Mauricio's | `check-ownership` |
+| Only the active module changes; a zone or integration only on its own branch, by an owner | `check-scope`, `review-pr` |
+| Imports only through contracts; zones never import modules; `importableBy`; `@google/genai` and the Gemini host only in assistant | ESLint `coninsa/boundaries` |
+| `<PREFIX>_*` variables of a zone or integration read only inside it | ESLint `coninsa/env-scope` |
+| Read-only SQL integrations never write; HTTP methods per integration; webhooks verify the signature first | `check-integrations` |
+| Sensitive fields of an integration never logged or persisted outside it | `check-sensitive` |
 Lint and TypeScript directives in comments are ignored (`noInlineConfig`), so there is no
 way to silence a rule from the code. An exception is a reviewed change to `eslint.config.mjs`
 with its ADR, and it allows only what the ADR says (for effects: `allowEffects([...])`), never

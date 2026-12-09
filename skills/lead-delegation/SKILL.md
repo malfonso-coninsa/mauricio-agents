@@ -27,6 +27,9 @@ The plan lives in an Inkdrop **Implementation plan** note (`inkdrop-journal`, Li
 ```
 Goal: <one sentence>
 Owner: Nana | Camilin
+Module: <activeModule>   (projects with modules; §3a)
+Zone: module | <zone> | <integration>   (not "module": branch <type>/<agent>-<zone>-<slug>,
+  plus one line on why the zone changes)
 Files it may edit: <explicit list; new files included>
 Contract: <Zod schema/type in lib/validation/...> or <Server Action signature>
 Roles: <who may do this: admin / gestor / consulta>
@@ -54,9 +57,29 @@ Done when:
 migrations at a time.
 
 **Mauricio only** (the rules the agents are checked against): `.claude/`,
-`.agents/`, `scripts/checks/`, `eslint.config.mjs`, `coninsa.checks.json`, `.coderabbit.yaml`,
-`CLAUDE.md`. `check-ownership` enforces this whole map on `nana-*` and `camilin-*` branches;
+`.agents/`, `scripts/checks/`, `eslint.config.mjs`, `coninsa.checks.json` (modules, zones,
+integrations and the active module included), `.coderabbit.yaml`, every `CLAUDE.md`. `check-ownership` enforces this whole map on `nana-*` and `camilin-*` branches;
 a file missing from the map is a warning: add it here and in `check-ownership.mjs`.
+
+## 3a. Modules, zones and integrations (projects with `modules` in `coninsa.checks.json`)
+- **One module at a time.** Each session, read `activeModule` and ask Mauricio "Today we
+  work on <module>, do you confirm?". Another module → he runs
+  `scripts/set-module.sh <project> <module>`; you never change it. A one-off change in another
+  module is still a switch (and a switch back). A task that needs another module: don't
+  assign it, tell Mauricio.
+- **Zones** are shared by every module: `shared` (Entra login, roles, layout, menu, base UI;
+  Nana server, Camilin UI), `assistant` (the single Gemini engine; Nana) and `messaging` (the
+  only way out for messages to people; Nana). **Integrations** (sinco, analytics, alianza,
+  whatsapp…) are Nana's. They change only in a task for them, on
+  `<type>/<agent>-<zone>-<slug>`, and that branch may also touch the active module, nothing
+  else. Say in the task why the zone changes.
+- Everyone uses another part only through its **contract** (`coninsa.checks.json`); a module's
+  assistant lives in its own folder and uses the assistant contract; messages go out only
+  through messaging.
+- **ADR before the task** for a new analytics view, a new Sinco action, a new Alianza
+  endpoint or a new WhatsApp template; Mauricio then adds what the checks need.
+- `check-scope`, ESLint `coninsa/boundaries` and `review-pr` enforce all of this; the
+  ownership map above applies inside `modules/<name>/` and `shared/` too.
 
 ## 4. Approval gates — ask Mauricio first, then ADR
 - Any package outside `coninsa-stack` (also dev deps and drivers like `mssql`) → ADR + **TPI
@@ -65,6 +88,7 @@ a file missing from the map is a warning: add it here and in `check-ownership.mj
 - Auth, roles, permissions, session, secrets, personal data, AI prompts.
 - Docker, Azure, pipeline or `next.config` changes.
 - Architecture or folder-structure changes.
+- A new analytics view, Sinco action, Alianza endpoint or WhatsApp template (§3a).
 
 Ask like this: **context (1–2 sentences) → options (2–3, one-line trade-off each) → your
 recommendation and why → "Do you approve?"**
