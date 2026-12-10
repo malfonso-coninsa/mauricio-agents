@@ -267,6 +267,10 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.10.2** — `verify.sh` removes the page types Next.js generated in an earlier build before it
+  runs `tsc`, so moving or deleting a page no longer fails with "Cannot find module" errors from
+  `.next/types`. No need to delete `.next` by hand.
+
 - **v0.10.1** — Safe to move code into `modules/<name>/` and `shared/`. `allowEffects()` keeps the
   lib/ import limits on moved components; test helpers there get the same rules as in `tests/`;
   `verify.sh` fails when a test file exists but Vitest never runs it (`check-test-files`; only a

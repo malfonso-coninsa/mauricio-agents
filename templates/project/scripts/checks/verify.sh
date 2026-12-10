@@ -56,6 +56,10 @@ run_step() {
   fi
 }
 
+# Next.js leaves one type file per page here; those of moved or deleted pages make tsc fail.
+# The build step below generates them again. routes.d.ts stays: next-env.d.ts points to it.
+rm -rf .next/types/app .next/types/validator.ts
+
 run_step tsc    "npx tsc --noEmit"
 run_step eslint "npx eslint . --max-warnings=0"
 run_step checks "node scripts/checks/run-all.mjs"
