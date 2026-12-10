@@ -9,7 +9,7 @@
 #   1. Checks out the PR branch (gh pr checkout).
 #   2. Opens Neovim with :CodeDiff between the merge-base and HEAD, so you see exactly
 #      what the PR changes (not unrelated commits on the base branch).
-#   3. The gate: CodeRabbit must have finished reviewing the PR's latest commit, an agent
+#   3. The gate: CodeRabbit must have reviewed the PR's latest commit (not skipped it), an agent
 #      branch must not change the rules it is checked against nor a module that is not the
 #      active one, and the team verification (scripts/checks/verify.sh) must pass. Nothing
 #      runs on GitHub. Projects with modules and zones also get the active module and one
@@ -44,16 +44,22 @@ MERGE_BASE="$(git merge-base "origin/$BASE" HEAD)"
 
 VERIFY_OK=1
 
-# Gate 1: CodeRabbit finished reviewing the PR's LATEST commit (check-runs are per commit).
+# Gate 1: CodeRabbit reviewed the PR's LATEST commit (check-runs are per commit). A finished
+# check-run is not enough: CodeRabbit also finishes as "skipped", without reading the code.
 HEAD_SHA="$(gh pr view "$PR" --json headRefOid -q .headRefOid)"
 CR_STATUS="$(gh api "repos/{owner}/{repo}/commits/$HEAD_SHA/check-runs" \
-  -q '[.check_runs[] | select(.name | test("coderabbit"; "i")) | .status] | first // empty' 2>/dev/null || true)"
+  -q '[.check_runs[] | select(.name | test("coderabbit"; "i")) | if .status == "completed" then "completed:\(.conclusion)" else .status end] | first // empty' 2>/dev/null || true)"
 if [[ -z "$CR_STATUS" ]]; then
   CR_STATUS="$(gh api "repos/{owner}/{repo}/commits/$HEAD_SHA/status" \
     -q '[.statuses[] | select(.context | test("coderabbit"; "i")) | .state] | first // "missing"' 2>/dev/null || echo "unknown")"
 fi
 case "$CR_STATUS" in
-completed | success) echo "CodeRabbit: reviewed the latest commit ${HEAD_SHA:0:7}." ;;
+completed:success | success) echo "CodeRabbit: reviewed the latest commit ${HEAD_SHA:0:7}." ;;
+completed:*)
+  echo "!! CodeRabbit did not review the latest commit ${HEAD_SHA:0:7} (result: ${CR_STATUS#completed:})."
+  echo "   Read its comment on the PR. If it only moves files, there may be nothing to review;"
+  echo "   otherwise comment '@coderabbitai full review', then run review-pr again."
+  VERIFY_OK=0 ;;
 missing)
   echo "!! CodeRabbit has no review on the latest commit ${HEAD_SHA:0:7} (drafts are not reviewed: mark it ready)."
   VERIFY_OK=0 ;;

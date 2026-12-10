@@ -267,6 +267,9 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.10.3** — `review-pr` no longer reports a commit as reviewed when CodeRabbit skipped it: the
+  gate reads the result of the check-run, not only that it finished. A skipped PR (for example one
+  that only moves files) needs "merge anyway". No sync needed: the script runs from this repo.
 - **v0.10.2** — `verify.sh` removes the page types Next.js generated in an earlier build before it
   runs `tsc`, so moving or deleting a page no longer fails with "Cannot find module" errors from
   `.next/types`. No need to delete `.next` by hand.
