@@ -163,6 +163,7 @@ An integration is a zone with these extra settings, so a new one is configuratio
 | `mode: "read"` + `sql`: no INSERT, UPDATE, DELETE, MERGE, CREATE, DROP, ALTER, TRUNCATE in strings or `.sql` files; `methods` (read + http = GET, HEAD) | `check-integrations` |
 | `inbound`: every handler in `webhookRoutes` (default `app/api/webhooks/<name>/**/route.ts`) is `export const POST = createWebhookHandler(...)` from the contract, and the matrix has the route as `"public-signed"` | `check-integrations` |
 | `sensitiveFields` never logged (anywhere) nor persisted outside the integration (Prisma writes, `schema.prisma`) | `check-sensitive` |
+| Every test file is one Vitest runs (an error with modules or zones, a warning without) | `verify.sh` (`check-test-files`) |
 | PRs: active module, what the PR touches, one warning per zone; an agent PR that changes another module is refused | `review-pr` |
 
 Limits worth knowing. `check-sensitive` reads names, not data flow: an alias
@@ -246,6 +247,17 @@ Notes on the recipe (dry-run on a copy of the perfilador at v0.9.2):
   (for example one Prisma schema file per module).
 - `lib/authz/` doesn't exist today (authorization lives in `lib/auth/`); the glob is harmless.
 
+### Moving a module into `modules/<name>/`
+
+In the same PR as the move, or rules and tests stop applying:
+- `vitest.config.ts`: add `"modules/*/tests/**/*.test.ts"` (and `"shared/tests/**/*.test.ts"`)
+  to `include`, and compare the number of tests before and after.
+- `eslint.config.mjs`: new paths in `allowEffects([...])` and in any other ADR exception.
+- `coninsa.checks.json`: zone paths and contracts, and `authzMatrixFiles` if the matrix moves.
+- Tests that read source files by path (`readFileSync("components/…")`): not imports, so no
+  import rewrite or `tsc` finds them. Delete the old empty folders, or `readdirSync` passes on nothing.
+- `.coderabbit.yaml`: sync keeps the project's copy; take the template's `path` globs (v0.10.1).
+
 ## How the team evolves
 
 1. Edit a skill, role or check (in English). Same correction twice → a check, not more
@@ -254,6 +266,12 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 `hq-team.py --write` if a role changed. Now and then: `scripts/drift.sh <project>`.
 
 ## Version history
+
+- **v0.10.1** — Safe to move code into `modules/<name>/` and `shared/`. `allowEffects()` keeps the
+  lib/ import limits on moved components; test helpers there get the same rules as in `tests/`;
+  `verify.sh` fails when a test file exists but Vitest never runs it (`check-test-files`; only a
+  warning without modules or zones); CodeRabbit's server and Gemini instructions cover the new
+  folders; `sync-project.sh` and `review-pr.sh` are executable again.
 
 - **v0.10.0** — Modules, zones and integrations, all optional in `coninsa.checks.json`. One
   active module at a time (`check-scope`, on save too; `scripts/set-module.sh` is Mauricio's);

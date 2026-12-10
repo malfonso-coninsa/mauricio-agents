@@ -81,14 +81,14 @@ reviews:
         TypeScript strict: flag unsafe `as` casts and non-null `!` used to silence errors.
         Flag names that hide intent: the team writes no comments, so names must explain.
 
-    - path: "lib/**"
+    - path: "{lib,modules/*/lib,shared/{lib,assistant,messaging},integrations}/**"
       instructions: |
         Server-only code: every file must `import "server-only"`. Raw SQL only as
         parametrized `$queryRaw` for pgvector/PostGIS, in one module. External API
         clients use timeouts and validate responses with Zod. Errors returned to the
         client are generic; details go to the logger without personal data.
 
-    - path: "lib/ai/**"
+    - path: "{lib/ai,modules/*/lib/ai,modules/*/assistant,shared/lib/ai,shared/assistant}/**"
       instructions: |
         Gemini rules: the model only writes about figures the code already computed;
         its output is validated with Zod before use; prompts contain aggregates only,
@@ -166,10 +166,11 @@ reviews:
       - name: "QA file updated"
         mode: "warning"
         instructions: |
-          If the PR changes behaviour in app/, lib/, components/ or prisma/, it must add
-          or update a QA file under docs/qa/<feature>/ (server.md or ui.md) with one row
-          per edge case covered by the PR's tests, including the result. Pass if such a
-          file is updated or the PR only touches docs, config or tests of existing cases.
+          If the PR changes behaviour in app/, lib/, components/, modules/, shared/,
+          integrations/ or prisma/, it must add or update a QA file under
+          docs/qa/<feature>/ (server.md or ui.md) with one row per edge case covered by the
+          PR's tests, including the result. Pass if such a file is updated or the PR only
+          touches docs, config or tests of existing cases.
 
 knowledge_base:
   # The rules the HQ agents already follow. Added on top of CodeRabbit's defaults.

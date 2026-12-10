@@ -31,7 +31,8 @@ const WHY_COMMENT =
 
 function layered(file) {
   if (!SCOPED) return file;
-  return file.startsWith("integrations/") ? `lib/${file}` : layerPath(file);
+  const layer = layerPath(file);
+  return file.startsWith("integrations/") && !layer.startsWith("tests/") ? `lib/${file}` : layer;
 }
 
 function inScope(file) {
@@ -84,7 +85,7 @@ export function checkSourceFile(file, level) {
     if (body.startsWith("/**") && body !== "/**/") continue;
     if (body.startsWith("/// <reference")) continue;
     if (BANNER_RULE.test(body) || BANNER_TITLE.test(body)) continue;
-    if (IS_TEST_FILE.test(file) && EXPECT_ERROR.test(body)) continue;
+    if (IS_TEST_FILE.test(layered(file)) && EXPECT_ERROR.test(body)) continue;
     const preview = body.replace(/\s+/g, " ").slice(0, 60);
     findings.push(finding(file, lineOf(text, r.pos), `Comment not allowed: ${preview}`, WHY_COMMENT, level));
   }

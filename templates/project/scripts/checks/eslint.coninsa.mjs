@@ -36,6 +36,19 @@ const COMPONENT_PATTERNS = [
   },
 ];
 
+/** The same limit for components inside `modules/<name>/`, `integrations/<name>/` and `shared/`. */
+const SCOPED_COMPONENT_PATTERNS = [{
+  group: [
+    ...COMPONENT_PATTERNS[0].group,
+    ...["modules/*", "integrations/*", "shared"].flatMap((root) => [
+      `@/${root}/lib/*`, `!@/${root}/lib/validation`, `@/${root}/lib/*/**`, `!@/${root}/lib/validation/**`,
+    ]),
+  ],
+  message: COMPONENT_PATTERNS[0].message,
+}];
+
+const SCOPED_COMPONENT = /^(?:(?:modules|integrations)\/[^/]+|shared)\/components\//;
+
 const SET_INTERVAL = {
   name: "setInterval",
   message: "No imperative timers in the UI: motion is CSS; refresh is a Server Action or revalidatePath.",
@@ -51,14 +64,21 @@ function restrictedImports(paths = [], patterns = []) {
  * project's eslint.config.mjs for an exception approved by ADR:
  *
  *   ...allowEffects(["components/Policies/PolicyTable.tsx"]),  // ADR-022
+ *
+ * Components inside `modules/<name>/` and `shared/` keep their own lib/ limits too, so moving
+ * an excepted file only needs its new path here.
  */
 export function allowEffects(files) {
   const withoutEffects = UI_IMPORTS.filter((p) => p.name !== "react");
   const inComponents = files.filter((f) => f.startsWith("components/"));
-  const elsewhere = files.filter((f) => !f.startsWith("components/"));
+  const inScopedComponents = files.filter((f) => SCOPED_COMPONENT.test(f));
+  const elsewhere = files.filter((f) => !f.startsWith("components/") && !SCOPED_COMPONENT.test(f));
   const blocks = [];
   if (inComponents.length) {
     blocks.push({ files: inComponents, rules: { "no-restricted-imports": restrictedImports(withoutEffects, COMPONENT_PATTERNS) } });
+  }
+  if (inScopedComponents.length) {
+    blocks.push({ files: inScopedComponents, rules: { "no-restricted-imports": restrictedImports(withoutEffects, SCOPED_COMPONENT_PATTERNS) } });
   }
   if (elsewhere.length) {
     blocks.push({ files: elsewhere, rules: { "no-restricted-imports": restrictedImports(withoutEffects) } });
@@ -82,6 +102,23 @@ const RAW_SQL = ["$queryRawUnsafe", "$executeRawUnsafe"].map((property) => ({
  * tests call these helpers instead of writing raw SQL themselves.
  */
 const TEST_DB_HELPERS = ["tests/helpers/db*.ts", "tests/**/db-helper.ts"];
+
+const TEST_RULES = {
+  "no-restricted-properties": ["error", ...RAW_SQL, ...TEST_FOCUS],
+  "@typescript-eslint/ban-ts-comment": ["error", {
+    "ts-ignore": true,
+    "ts-nocheck": true,
+    "ts-check": false,
+    "ts-expect-error": "allow-with-description",
+    minimumDescriptionLength: 10,
+  }],
+};
+const TEST_DB_RULES = { "no-restricted-properties": ["error", ...TEST_FOCUS] };
+
+/** The same globs inside every module, integration and shared/. */
+function inScopes(globs) {
+  return ["modules/*", "integrations/*", "shared"].flatMap((root) => globs.map((glob) => `${root}/${glob}`));
+}
 
 function projectFile(context) {
   const cwd = context.cwd ?? context.getCwd();
@@ -159,14 +196,6 @@ const coninsaPlugin = { meta: { name: "coninsa" }, rules: { boundaries: boundari
  */
 export function boundaries(config = projectConfig()) {
   if (!loadScopes(config)) return [];
-  const scopedPatterns = [{
-    group: [
-      "@/lib/*", "!@/lib/validation", "@/lib/*/**", "!@/lib/validation/**",
-      "@/modules/*/lib/*", "!@/modules/*/lib/validation", "@/modules/*/lib/*/**", "!@/modules/*/lib/validation/**",
-      "@/shared/lib/*", "!@/shared/lib/validation", "@/shared/lib/*/**", "!@/shared/lib/validation/**",
-    ],
-    message: COMPONENT_PATTERNS[0].message,
-  }];
   return [
     {
       files: ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
@@ -176,12 +205,14 @@ export function boundaries(config = projectConfig()) {
       rules: { "coninsa/boundaries": "error", "coninsa/env-scope": "error" },
     },
     {
-      files: ["modules/*/components/**/*.{ts,tsx}", "shared/components/**/*.{ts,tsx}"],
+      files: inScopes(["components/**/*.{ts,tsx}"]),
       rules: {
-        "no-restricted-imports": restrictedImports(UI_IMPORTS, scopedPatterns),
+        "no-restricted-imports": restrictedImports(UI_IMPORTS, SCOPED_COMPONENT_PATTERNS),
         "no-restricted-globals": ["error", SET_INTERVAL],
       },
     },
+    { files: inScopes(["tests/**/*.{ts,tsx}"]), rules: TEST_RULES },
+    { files: inScopes(TEST_DB_HELPERS), rules: TEST_DB_RULES },
   ];
 }
 
@@ -233,21 +264,10 @@ export const coninsaRules = [
   },
   {
     files: ["**/*.{test,spec}.{ts,tsx}", "tests/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-properties": ["error", ...RAW_SQL, ...TEST_FOCUS],
-      "@typescript-eslint/ban-ts-comment": ["error", {
-        "ts-ignore": true,
-        "ts-nocheck": true,
-        "ts-check": false,
-        "ts-expect-error": "allow-with-description",
-        minimumDescriptionLength: 10,
-      }],
-    },
+    rules: TEST_RULES,
   },
   {
     files: TEST_DB_HELPERS,
-    rules: {
-      "no-restricted-properties": ["error", ...TEST_FOCUS],
-    },
+    rules: TEST_DB_RULES,
   },
 ];

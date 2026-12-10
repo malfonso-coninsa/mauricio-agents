@@ -59,7 +59,8 @@ run_step() {
 run_step tsc    "npx tsc --noEmit"
 run_step eslint "npx eslint . --max-warnings=0"
 run_step checks "node scripts/checks/run-all.mjs"
-run_step vitest "$VITEST"
+# Also fails when a test file exists but Vitest doesn't run it (outside `include`).
+run_step vitest "$VITEST; rc=\$?; node scripts/checks/check-test-files.mjs && exit \$rc"
 run_step build  "npm run build"
 run_step audit  "node scripts/checks/check-audit.mjs"
 
