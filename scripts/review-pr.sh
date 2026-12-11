@@ -82,6 +82,11 @@ elif [[ -f scripts/checks/verify.sh ]]; then
   if [[ ! -d node_modules ]] || ! git diff --quiet "$MERGE_BASE" HEAD -- package-lock.json; then
     echo "Installing dependencies (npm ci)..."
     npm ci --no-audit --no-fund >/dev/null
+  elif [[ -f prisma/schema.prisma ]]; then
+    # npm ci regenerates the Prisma client (postinstall); without it, the client in
+    # node_modules may come from another schema and break tsc and the tests.
+    echo "Generating the Prisma client for this branch..."
+    CHECKPOINT_DISABLE=1 npx --no-install prisma generate >/dev/null || VERIFY_OK=0
   fi
   # Judge the PR with the CURRENT team rules of the base branch, not the copy the branch
   # carried when it was created (safe: the guard above proved the PR didn't change them).

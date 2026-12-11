@@ -267,6 +267,9 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.10.4** — `review-pr` regenerates the Prisma client for the PR's branch before verifying
+  (`npm ci` already did it when the lock changed). A PR that changes `prisma/schema.prisma` no longer
+  fails `tsc` and the tests with a client left from another schema. No sync needed.
 - **v0.10.3** — `review-pr` no longer reports a commit as reviewed when CodeRabbit skipped it: the
   gate reads the result of the check-run, not only that it finished. A skipped PR (for example one
   that only moves files) needs "merge anyway". No sync needed: the script runs from this repo.
