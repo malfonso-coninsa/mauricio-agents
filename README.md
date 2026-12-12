@@ -7,7 +7,7 @@ every PR.
 
 | Agent | Role | Runs in |
 |---|---|---|
-| **Mauro** | Lead: plans, delegates, reviews, keeps the Inkdrop Binnacle (plans, ADRs, requests, logs, RFC). Never writes app code. | Local mode (reads `~/.claude`, has Inkdrop) |
+| **Mauro** | Lead: plans, delegates, reviews, keeps the project records in Inkdrop (`Coninsa/<project>`: state, rules, ADRs, plans, logs, questions, RFC). Never writes app code. | Local mode (reads `~/.claude`, has Inkdrop) |
 | **Nana** | Server: `lib/`, Prisma, Entra ID sessions + RBAC, Zod, route handlers, Server Actions, Gemini, integrations | Docker Sandbox (2 GB) |
 | **Camilin** | UI: pages, components, CSS Modules + Coninsa tokens, accessibility, motion | Docker Sandbox (2 GB) |
 
@@ -26,7 +26,8 @@ skills/
   mauricio-conventions/   TSDoc, commits, branches, PR template, SemVer tags
   tdd-edge-cases/         Vitest test-first, route × role matrix, edge-case checklist
   lead-delegation/        Mauro: plans, task template, file ownership, approval gates, ADRs
-  inkdrop-journal/        Mauro: Binnacle (plans, ADRs, requests, logs, report, RFC)
+  inkdrop-journal/        Mauro: Inkdrop records per project (Coninsa/<project>/<folder>)
+  inkdrop-new-project/    Mauro: create a new project's Inkdrop folders and 00 notes
   nana-backend/           + references: security, external APIs, Gemini, Azure-ready
   camilin-frontend/       + references: UI testing
 templates/
@@ -66,7 +67,8 @@ ln -s ~/projects/mauricio-agents/scripts/review-pr.sh ~/.local/bin/review-pr
 
 ## New project
 
-Step by step in the Inkdrop note *New project setup: mauricio-agents + JSM HQ*. Short form:
+Inkdrop: Mauro creates `Coninsa/<project>` with `inkdrop-new-project` (structure in
+`Coninsa/_Equipo/00 Convención`). Repo and JSM HQ, short form:
 
 ```bash
 mkdir ~/projects/<app> && cd ~/projects/<app> && git init -b main
@@ -83,7 +85,7 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
 ## Daily flow
 
 0. Mauro asks first: **Sandbox or Azure Container Apps?**
-1. Inkdrop **Implementation plan** note → "fill out [title](inkdrop://note/…)" to Mauro.
+1. Inkdrop `Boards/<board> · 1 Plan` note → "fill out [title](inkdrop://note/…)" to Mauro.
    He asks the decisions, lists what must be requested (Entra registration, DB, APIs,
    Gemini key), writes the phases mapped to HQ tasks, and waits for my "ok".
 2. Nana and Camilin build test-first on `feat/<agent>-<slug>` branches; each PR brings
@@ -91,8 +93,10 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
 3. CodeRabbit reviews automatically and HQ sends its comments to the author; when it
    passes, Mauro reviews, then tells me the merge order and what to read first.
 4. `review-pr <number>` → verification gate → Neovim `:CodeDiff` → merge or request changes.
-5. "merged" → Mauro ticks the phase in the plan note.
-6. End of board → release QA report in `docs/qa/reports/`, proposed version, Binnacle log.
+5. "merged" → Mauro ticks the task's checkbox in the plan (frozen) and writes the detail in
+   `<board> · 2 Log`.
+6. End of board → release QA report in `docs/qa/reports/`, proposed version, Log closed,
+   `01 Estado actual` rewritten, `QA/00 Entrega QA` updated with links to the repo.
 7. Delivery → technical docs and QA report in the repo, RFC draft in Inkdrop.
 
 ## Rules are checks, skills are know-how
@@ -135,7 +139,7 @@ With a single module it works the same, so an app per module (if TPI asks) needs
 "activeModule": "cartera",
 "modules": {
   "perfilador": { "paths": ["**"], "contract": "lib/perfilador.ts" },
-  "cartera": { "paths": ["modules/cartera/**", "app/(cartera)/**"], "contract": "modules/cartera/index.ts" }
+  "cartera": { "paths": ["modules/cartera/**", "app/(app)/cartera/**"], "contract": "modules/cartera/index.ts" }
 }
 ```
 
@@ -267,6 +271,14 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.11.0** — Inkdrop follows the new per-project structure (`Coninsa/<project>/<folder>`,
+  `Coninsa/_Equipo/00 Convención`): `inkdrop-journal` rewritten (living vs immutable notes, frozen
+  plan + board Log, ADR register, open questions, state rewritten at the end of each board);
+  new `inkdrop-new-project`; proposals go to `Coninsa/_Equipo`. QA evidence always lives in the
+  repo; Inkdrop keeps only the delivery summary (`"qa": "inkdrop"` is legacy). "Harvested for
+  Mauricio" removed. Migration evidence on throwaway databases, never `prisma migrate reset`.
+  Module pages live in `app/(app)/<name>/`. Run `install-global.sh` (new skill folder) and
+  `hq-team.py --write` in each project.
 - **v0.10.4** — `review-pr` regenerates the Prisma client for the PR's branch before verifying
   (`npm ci` already did it when the lock changed). A PR that changes `prisma/schema.prisma` no longer
   fails `tsc` and the tests with a client left from another schema. No sync needed.

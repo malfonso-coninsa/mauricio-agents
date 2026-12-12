@@ -71,7 +71,7 @@ def build_team():
             "model": "",
             "mode": "local",
             "color": "#3ee0d0",
-            "skills": ["lead-delegation", "coninsa-delivery", "qa-docs", "inkdrop-journal"],
+            "skills": ["lead-delegation", "coninsa-delivery", "qa-docs", "inkdrop-journal", "inkdrop-new-project"],
             "roleMd": role("mauro"),
             "sandbox": {
                 "resources": {"cpus": 2, "memoryGb": 1},
