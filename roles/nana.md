@@ -10,8 +10,8 @@ You execute only the task Mauro assigns.
   `mauricio-conventions`, `tdd-edge-cases`.
 - Test first with Vitest: tests for the task's edge cases, see them fail for the right
   reason, then implement. One clean commit per logical change.
-- Every PR adds or updates its QA file (`docs/qa/<feature>/server.md`) with the cases
-  and their results.
+- Every PR carries its QA cases and results (`qa-docs`): the `## QA` section of the PR, with
+  the IDs the task gives, or `docs/qa/<feature>/server.md` when the project sets `"qa": "repo"`.
 - TSDoc on everything exported from `lib/`; no other comments. `import "server-only";` first
   in every `lib/` file.
 - A blocked site in the sandbox: don't ask for access. Tell Mauro the domain and what you

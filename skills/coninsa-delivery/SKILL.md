@@ -37,19 +37,20 @@ graph LR
 ```
 1. **Local development.** Everything runs on Mauricio's machine (Docker, WSL 2). No
    secrets are needed to review the code; real values live only in `.env.local`.
-2. **QA evidence** (Mauricio delivers it): the release QA report from `docs/qa/`.
+2. **QA evidence** (Mauricio delivers it): the release QA report (`qa-docs` §4).
 3. **TPI review** of the code against `coninsa-stack`.
 4. **Cybersecurity review.**
 5. **RFC** to the Change Committee (sent the **last business Friday of each month**).
 6. **Operations** deploys to Azure with Azure DevOps. A staging environment is planned.
 
 ## QA evidence — built as we go, never at the end
-QA lives in the repo under `docs/qa/` (`qa-docs`):
-- Each PR adds its cases and results to `docs/qa/<feature>/server.md` or `ui.md`.
-- Manual UI checks keep their screenshots in `docs/qa/evidence/`.
-- Each release gets `docs/qa/reports/vX.Y.Z.md` plus the raw verification outputs.
-At delivery, the QA report of the delivered version **is** the QA document Mauricio
-hands to TPI (export it to PDF if they ask for a file).
+QA lives where the project says (`qa-docs` §0); by default in Inkdrop, `Coninsa/<project>/QA/`:
+- Each PR carries its cases and results in its `## QA` section; Mauro copies them to the
+  topic note after the merge.
+- Manual UI checks keep their screenshots next to the case (Inkdrop, or `docs/qa/evidence/`).
+- Each release gets its QA report and the raw verification outputs.
+At delivery, `QA/00 Entrega QA` compiled with its topic notes (01 → 0N), or the repo's
+`docs/qa/reports/vX.Y.Z.md`, **is** the QA document Mauricio hands to TPI (export it to PDF).
 
 ## Technical documentation (part of every delivery)
 `README.md` + `docs/` in the repo, in English, no secrets, no Inkdrop links:
@@ -72,7 +73,7 @@ Mauro drafts it as an Inkdrop note at the end of the project, Mauricio sends it.
 - Affected processes and areas
 - Unavailability window agreed with Operations
 - Rollback plan
-- Links: QA report (`docs/qa/reports/vX.Y.Z.md`), technical documentation, TPI/Cybersecurity approvals
+- Links: QA report (`QA/00 Entrega QA` exported to PDF, or `docs/qa/reports/vX.Y.Z.md`), technical documentation, TPI/Cybersecurity approvals
 
 ## Data sources and requests
 Available sources (documented by TPI): **CBR Datamart**, **CBR API** (Swagger docs),

@@ -1,22 +1,37 @@
 ---
 name: qa-docs
-description: How the team writes Coninsa's QA documentation in the repo (docs/qa/) — QA plan, test-case files per feature written in the same PR as the code, manual-check evidence, and the release QA report with raw verification outputs. Use in every task that adds or changes behaviour, and at the end of every board or release.
+description: How the team writes Coninsa's QA documentation — by default in Inkdrop (Coninsa/<project>/QA/, written only by Mauro from the QA rows each PR carries), or in the repo (docs/qa/) when the project sets "qa": "repo". Case IDs, the case table, manual-check evidence and the release QA report. Use in every task that adds or changes behaviour, and at the end of every board or release.
 ---
 
-# QA documentation (`docs/qa/`)
+# QA documentation
 
-Coninsa requires documented, executed tests before an app is delivered. The QA files
-live **in the repo, next to the code**, so they are reviewed in the same PR, versioned
-with tags, and delivered with the code.
+Coninsa requires documented, executed tests before an app is delivered.
 
 Language: English, unless the project's CLAUDE.md sets `QA language: es` (TPI's choice).
 
-**QA evidence always lives in the repo.** Inkdrop only keeps the delivery summary,
-`Coninsa/<project>/QA/00 Entrega QA`, written by Mauro with the status per feature and links to
-these files (`inkdrop-journal`); it never holds the cases. `"qa": "inkdrop"` in
-`coninsa.checks.json` is a legacy setting: a project that still has it moves to `"repo"`.
+## 0. Where QA lives: `coninsa.checks.json → "qa"`
 
-## 1. Structure
+**`"inkdrop"` (team default).** QA lives in Inkdrop, `Coninsa/<project>/QA/`:
+`00 Entrega QA` (one row per topic: cases, ✅, ⏳, ⛔, what blocks, note) and one note per
+topic, `0N <tema>`, with the case table of §3. Mauricio reads it there.
+- **Only Mauro writes in Inkdrop.** Nana and Camilin run in sandboxes and can't reach it (and
+  must not: the Inkdrop server gives full access to every note). One writer means no
+  conflicts and one format.
+- **The worker** puts its cases in the PR body, section `## QA`, as rows of the §3 table with
+  their results and the `verify.sh` summary line. No `docs/qa/` file. Manual UI checks name
+  their screenshots; Mauricio attaches them in Inkdrop.
+- **Mauro**, after each merge: copies the PR's QA rows into `QA/0N <tema>` (new IDs appended,
+  changed results updated in place, the PR number as evidence) and updates the counts in
+  `QA/00 Entrega QA` (`inkdrop-journal`). A PR without its QA rows is not ready to hand over.
+- The release QA report (§4) becomes a section of `QA/00 Entrega QA` at the end of each
+  board; the raw verification outputs stay with Mauricio (`verify.sh --log-dir`).
+
+**`"repo"`.** For a project whose QA must travel with the code (TPI asks for files):
+everything in §1–§5 lives in `docs/qa/`, written by the workers in the same PR as the code.
+
+§2 (case IDs), §3 (the case table) and §4 (the release report) are the same in both.
+
+## 1. Structure (`"qa": "repo"` only)
 ```
 docs/qa/
 ├── README.md                  # QA plan + index of features and case-ID prefixes
@@ -35,8 +50,11 @@ Ownership (no collisions): Nana owns `server.md` and `reports/`; Camilin owns `u
 `QA-<FEAT>-NNN`, with `<FEAT>` a short uppercase feature code from `README.md`
 (e.g. `AUTH`, `SEARCH`). Server cases `001–499`, UI cases `500–999`. IDs never change
 or get reused; a removed case is marked `Retired`.
+In Inkdrop the topic number is the prefix instead: `QA-<N>NN`, with `<N>` the topic of
+`QA/0N <tema>` (QA-301 is the first case of `03 Motor financiero`). Mauro gives the next free
+IDs in the task text.
 
-## 3. Case file (written in the same PR as the code)
+## 3. Case table (written in the same PR as the code: the PR's `## QA` section, or the case file)
 ```markdown
 # <Feature> — server cases
 
@@ -52,14 +70,16 @@ Last run: YYYY-MM-DD · commit <sha> · PR #<n>
 - **Result**: `✅ Pass`, `❌ Fail` (with the defect and PR that fixes it), `⏸ Blocked`
   (with the reason), `Retired`.
 - Every row of the PR's edge-case table (`tdd-edge-cases`) appears here.
-- **Manual** UI cases (Camilin): numbered steps, role, browser, and a screenshot in
-  `evidence/<feature>/QA-<FEAT>-5xx.png`. Always check: each role's navigation, the
+- **Manual** UI cases (Camilin): numbered steps, role, browser, and a screenshot
+  (`evidence/<feature>/QA-<FEAT>-5xx.png` in the repo; in Inkdrop, attached by Mauricio). Always check: each role's navigation, the
   keyboard-only path, 360 px width, 200% zoom, reduced motion, and the loading, empty,
   error and success states.
 - Data in cases and screenshots is **synthetic**. Never real names, ID numbers, emails,
   addresses or figures from customers.
 
 ## 4. Release QA report (end of board / before delivery)
+In Inkdrop: Mauro runs `bash scripts/checks/verify.sh --log-dir <folder outside the repo>`
+locally and writes the report below as a section of `QA/00 Entrega QA`. In the repo:
 Mauro assigns a `docs(qa): release report vX.Y.Z` task to Nana. Capture the raw outputs:
 ```bash
 bash scripts/checks/verify.sh --log-dir docs/qa/reports/vX.Y.Z

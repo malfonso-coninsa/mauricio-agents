@@ -1,5 +1,5 @@
 {
-  "qa": "repo",
+  "qa": "inkdrop",
   "comments": "error",
   "authzMatrixFiles": [
     "tests/authz.test.ts"

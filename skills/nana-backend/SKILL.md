@@ -15,7 +15,8 @@ description: Server-side playbook for Nana in Coninsa's Next.js standard — lib
 4. **Entry point** — a Server Action (`app/<route>/actions.ts`, form mutations) or a route
    handler (`app/api/<feature>/route.ts`, for JSON consumers, webhooks, health).
 5. **Tests** — Vitest, written first (`tdd-edge-cases`).
-6. **QA** — cases and results in `docs/qa/<feature>/server.md` (`qa-docs`).
+6. **QA** — cases and results in the PR's `## QA` section, or in `docs/qa/<feature>/server.md`
+   when the project sets `"qa": "repo"` (`qa-docs`).
 
 ## Rules
 - `import "server-only";` at the top of every file in `lib/`.

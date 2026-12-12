@@ -28,7 +28,8 @@ read it first, it wins over this skill. Day-to-day writing is `inkdrop-journal`.
 | `ADR/` | `00 Registro de decisiones` | `**Actualizado:** <date> · Nota viva. Una fila por decisión; la fila manda sobre el texto de la nota.` · Estado and Tipo legends · table `# · Decisión (una línea) · Tipo · Estado · Fecha · Relación · Nota` |
 | `Boards/` | `00 Plan maestro` | Requirements, phases, overall status |
 | `Boards/` | `01 Mapa de fases y tareas` | Phases → boards → tasks |
-| `QA/` | `00 Entrega QA` | `**Actualizado:** <date> · Nota viva. Resumen de entrega con enlaces al repo (docs/qa/).` · table `Tema · Casos · ✅ Pasan · ⏳ Pendientes · ⛔ Bloqueados · Enlace` |
+| `QA/` | `00 Entrega QA` | `**Actualizado:** <date> · Nota viva. Documento de entrega: resumen + enlaces. Para entregar se compila con el contenido de cada tema en orden (01 → 0N).` · counting rule · table `# · Tema · Casos · ✅ Pasan · ⏳ Pendientes · ⛔ Bloqueados · Bloqueado por · Nota` · Casos críticos · Lo que falta para entregar |
+| `QA/` | `0N <tema>` | One per topic of the master plan, created when its first board is planned: `# QA evidence — <N> <topic>` · one line on scope · table `ID · Feature · Case (incl. edge cases) · Role · Steps / test · Expected · Result · Evidence` (`qa-docs` §3) |
 | `Reuniones/` | `00 Preguntas abiertas y bloqueos` | `**Actualizado:** <date> · Nota viva.` · rule "cuando se responde: ✅ con fecha y la respuesta va a Reglas o a una ADR" · status legend `⏳ abierta · 📨 enviada · ✅ respondida (fecha)` · table `Código · Pregunta · A quién · Bloquea · Estado · Fuente` |
 
 4. Legends, copied as they are used in `Coninsa/perfilador`:
