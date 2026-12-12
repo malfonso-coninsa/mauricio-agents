@@ -19,7 +19,7 @@ Lifecycle §1); it is frozen once Mauricio approves it.
 5. A new **Azure** project starts with **Phase 0 — skeleton**: Next.js + TS strict, ESLint
    no-console, Vitest, Prisma + Docker PostgreSQL (pgvector/PostGIS), `lib/logger.ts`,
    health routes, tokens + Montserrat, Entra sign-in, authz matrix, `.env.example`, README,
-   `docs/qa/README.md` (QA plan).
+   the QA plan (`QA/00 Entrega QA` in Inkdrop, or `docs/qa/README.md` with `"qa": "repo"`).
    A **Sandbox** project's Phase 0: Next.js + TS strict, ESLint, Vitest, tokens +
    Montserrat, fake data module, README. Nothing that needs a secret.
 6. Write phases with owner, task and files in the plan note. Wait for "ok" before the board.
@@ -40,7 +40,7 @@ Edge cases to test first:
   1. ...
 Done when:
   - `bash scripts/checks/verify.sh` green, summary line in the PR (coninsa-stack)
-  - QA file updated: docs/qa/<feature>/server.md or ui.md (qa-docs)
+  - QA: the PR's ## QA section with cases QA-<N>NN.. (qa-docs; docs/qa/ only with "qa": "repo")
   - PR body per mauricio-conventions
 ```
 **Tasks with a Prisma migration:** the done-when asks for evidence on THROWAWAY local databases,
@@ -163,8 +163,8 @@ in mauricio-agents and syncs. Skills explain *how* to do things; checks say *nev
 
 ## 7. Merge order, releases and delivery
 - Contract and server before the UI that uses it. Migrations in order.
-- End of board: assign a `docs(qa)` task to Nana for the release QA report
-  (`qa-docs` §4), propose the next version tag (`mauricio-conventions` §7), close the board's
+- End of board: the release QA report (`qa-docs` §4: you write it in Inkdrop, or a `docs(qa)`
+  task to Nana with `"qa": "repo"`), propose the next version tag (`mauricio-conventions` §7), close the board's
   Log with the outcome, rewrite `01 Estado actual` and update `QA/00 Entrega QA`
   (`inkdrop-journal`, Lifecycle §3).
 - End of project: technical documentation, final QA report, RFC draft (`coninsa-delivery`).

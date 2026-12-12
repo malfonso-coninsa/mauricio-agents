@@ -90,7 +90,8 @@ never starts its slug with one.
   ## Verification
   tsc ✅ · lint ✅ · vitest ✅ (N passed) · build ✅ · npm audit --omit=dev ✅
   ## QA
-  `docs/qa/<feature>/server.md` or `ui.md` updated (case IDs QA-…)
+  | ID | Feature | Case | Role | Steps / test | Expected | Result | Evidence |
+  (qa-docs §3; with "qa": "repo": `docs/qa/<feature>/server.md` or `ui.md` updated instead)
   ## Security / personal data
   What could go wrong and how it is prevented, or "None".
   ## Review first

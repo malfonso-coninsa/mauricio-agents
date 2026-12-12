@@ -66,7 +66,7 @@ reviews:
         - Security: secrets in code, injection, missing auth or input validation.
         - Changes outside the scope described in the PR title/description.
         - Dead code, duplicated logic, or files the task did not need to touch.
-        - New behaviour without tests, or without its QA file in docs/qa/.
+        - New behaviour without tests, or without its QA cases (the PR's "## QA" section, or docs/qa/ in repo-QA projects).
         - Personal data (Ley 1581): never logged, never sent to Gemini, never in
           fixtures/tests/QA files, never more sent to the client than the UI needs.
         - Coninsa standard: flag any dependency outside it (Tailwind, xlsx/SheetJS,
@@ -163,14 +163,16 @@ reviews:
 
   pre_merge_checks:
     custom_checks:
-      - name: "QA file updated"
+      - name: "QA cases in the PR"
         mode: "warning"
         instructions: |
           If the PR changes behaviour in app/, lib/, components/, modules/, shared/,
-          integrations/ or prisma/, it must add or update a QA file under
-          docs/qa/<feature>/ (server.md or ui.md) with one row per edge case covered by the
-          PR's tests, including the result. Pass if such a file is updated or the PR only
-          touches docs, config or tests of existing cases.
+          integrations/ or prisma/, it must carry its QA cases: a "## QA" section in the PR
+          description (one row per edge case covered by the PR's tests: ID, case, expected,
+          result), or, in projects that keep QA in the repo, an updated QA file under
+          docs/qa/<feature>/ (server.md or ui.md). Pass if either is present or the PR only
+          touches docs, config or tests of existing cases. Never ask for a docs/qa/ file when
+          the PR description has the "## QA" section.
 
 knowledge_base:
   # The rules the HQ agents already follow. Added on top of CodeRabbit's defaults.

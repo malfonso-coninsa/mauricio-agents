@@ -40,8 +40,10 @@ the cause its message explains; never work around it or edit the checks. Only Ma
 changes them, in mauricio-agents.
 
 ## Tests and QA
-Tests first with Vitest (`tdd-edge-cases`). `bash scripts/checks/verify.sh` must pass before a PR. Every feature ships with its QA file in
-`docs/qa/` (`qa-docs`): Coninsa requires documented, executed tests before delivery.
+Tests first with Vitest (`tdd-edge-cases`). `bash scripts/checks/verify.sh` must pass before a PR. Every feature ships with its QA cases and
+results (`qa-docs`): by default as the `## QA` section of the PR, which Mauro copies to Inkdrop;
+in `docs/qa/` when the project sets `"qa": "repo"`. Coninsa requires documented, executed tests
+before delivery.
 
 ## Communication
 Be concise. Explain only what a reviewer needs to decide: what changed, why, risks.

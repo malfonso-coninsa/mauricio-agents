@@ -23,7 +23,7 @@ Coninsa/
     ├── 02 Reglas de negocio business rules in force; edited in place
     ├── ADR/        00 Registro de decisiones + ADR-NNN in force
     ├── Boards/     00 Plan maestro · 01 Mapa de fases · <board> · 1 Plan · <board> · 2 Log
-    ├── QA/         00 Entrega QA (summary with links to the repo)
+    ├── QA/         00 Entrega QA + 0N <tema> (the cases, one note per topic)
     ├── Reuniones/  00 Preguntas abiertas y bloqueos · AAAA-MM-DD <meeting>
     ├── Referencia/ specs, reference policies, legacy material (does not change)
     └── Archivo/    replaced or rejected ADRs, drafts already applied, superseded lists
@@ -39,24 +39,28 @@ Coninsa/
 | `Boards/00 Plan maestro`, `01 Mapa de fases` | Requirements, phases, overall status | Living |
 | `Boards/<board> · 1 Plan` | Decisions, phases mapped to HQ tasks, merge order | Frozen when Mauricio approves; only checkboxes change |
 | `Boards/<board> · 2 Log` | What happened on each PR: reviews, blockers, deviations, merge, proposed version | One entry per PR while the board is open; never edited after it closes |
-| `QA/00 Entrega QA` | Delivery summary: status per feature and links to `docs/qa/` in the repo | Living |
+| `QA/00 Entrega QA` | Delivery document: one row per topic (cases, ✅, ⏳, ⛔, what blocks), critical cases, what is missing to deliver, release reports | Living |
+| `QA/0N <tema>` | The case table of one topic (`qa-docs` §3), rows copied from each merged PR's `## QA` section | Living: new rows appended, results updated in place |
 | `Reuniones/00 Preguntas abiertas y bloqueos` | One row per blocking question: code, question, to whom, what it blocks, status | Living |
 | `Reuniones/AAAA-MM-DD <meeting>` | Agenda, answers, outcome | Immutable |
 | `Referencia/` | Specs, reference policies, legacy | Does not change |
 | `Archivo/` | What was replaced, rejected or applied | History only |
 | `_Equipo/Propuesta mauricio-agents · <title>` | A rule, check, domain or skill change for the team repo (`lead-delegation` §6a) | Until Mauricio adds it to the repo, then deleted |
 
-QA evidence lives in the **repo** (`docs/qa/`, `qa-docs`). `QA/00 Entrega QA` only summarises
-it for delivery and links to the case files and the release report; it never holds the cases.
+QA lives here by default (`qa-docs` §0, `"qa": "inkdrop"`). With `"qa": "repo"` the cases live
+in `docs/qa/` and `QA/` keeps only `00 Entrega QA` with links to them.
 
 > [!IMPORTANT]
-> Nana and Camilin run in sandboxes and **can't read Inkdrop**. Anything they need (a
-> decision, a rule, a constraint) goes into the task text, and accepted ADRs are saved by the
-> worker in `docs/decisions/` (`lead-delegation` §5).
+> **You are the only writer.** Nana and Camilin run in sandboxes and **can't read or write
+> Inkdrop**. Anything they need (a decision, a rule, a constraint, the next free QA IDs) goes
+> into the task text, and accepted ADRs are saved by the worker in `docs/decisions/`
+> (`lead-delegation` §5). What they produce for Inkdrop (QA rows) comes in the PR, and you copy
+> it after the merge.
 
 ## Rules
 1. **Living notes are edited in place**, never given a diary at the end: `01 Estado actual`,
-   `02 Reglas de negocio`, `ADR/00 Registro`, `Reuniones/00 Preguntas abiertas`, `QA/00 Entrega QA`.
+   `02 Reglas de negocio`, `ADR/00 Registro`, `Reuniones/00 Preguntas abiertas`, `QA/00 Entrega QA`
+   and the `QA/0N <tema>` notes.
 2. **Immutable notes are created once and never edited:** each ADR, each meeting, and each
    board log once the board closes. A decision that changes gets a NEW ADR; edit its row in the
    register and move the old ADR to `Archivo/`.
@@ -85,15 +89,16 @@ Alerts: `[!IMPORTANT]` for must-hold conditions, `[!WARNING]` for security or da
 1. **Plan:** Mauricio creates `<board> · 1 Plan` in `Boards/` with rough requirements and says
    "fill out [title](inkdrop://note/…)". Use `fill-out-template`: ask the decisions with
    options, record answers (chosen + rejected + reason), write phases mapped to HQ tasks
-   (owner, files, QA file in the repo). Wait for "ok": the plan is frozen from then on. Create
+   (owner, files, QA topic and next free QA IDs). Wait for "ok": the plan is frozen from then on. Create
    the HQ board and `<board> · 2 Log`.
 2. **During the board:** after each merged PR, tick its checkbox in the plan and add one entry
-   to the Log (PR number, what changed, review notes, deviations). Decisions: a row in
+   to the Log (PR number, what changed, review notes, deviations). Copy the PR's `## QA` rows
+   into `QA/0N <tema>` (PR number as evidence) and update its row in `QA/00 Entrega QA`. Decisions: a row in
    `ADR/00 Registro` (plus an ADR note when rule 4 asks for one); business rules in
    `02 Reglas de negocio`; blocking questions in `Reuniones/00`.
 3. **End of board:** close the Log with the outcome (done, deviations, pending) and the proposed
-   version, linking `docs/qa/reports/<version>.md`; rewrite `01 Estado actual`; update
-   `QA/00 Entrega QA`; list the open `_Equipo` proposals for Mauricio.
+   version; write the release QA report in `QA/00 Entrega QA` (`qa-docs` §4); rewrite
+   `01 Estado actual`; list the open `_Equipo` proposals for Mauricio.
 4. **Delivery:** write the Project report (purpose, architecture diagram, data flow, decisions
    table, security and personal data, how to run/test/deploy, limits, timeline) and the RFC
    draft (fields in `coninsa-delivery`). Assign a `docs(readme)` task to turn the report into

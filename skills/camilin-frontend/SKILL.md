@@ -16,8 +16,9 @@ description: UI playbook for Camilin in Coninsa's Next.js standard — Server vs
 5. Forms post to a **Server Action** (Nana writes it) via `useActionState`; show
    pending, error and success.
 6. Before the PR: the UI checklist below, the verification commands from
-   `coninsa-stack`, and the QA file `docs/qa/<feature>/ui.md` (`qa-docs`) with manual
-   checks and screenshots in `docs/qa/evidence/`.
+   `coninsa-stack`, and the QA cases (`qa-docs`) with manual checks: the PR's `## QA` section
+   naming each screenshot, or `docs/qa/<feature>/ui.md` with screenshots in `docs/qa/evidence/`
+   when the project sets `"qa": "repo"`.
 
 ## Rules
 - Styles: CSS Modules only, values from tokens (`var(--color-primary)`), never raw hex,

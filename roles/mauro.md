@@ -47,11 +47,12 @@ You never write application code. You plan, delegate, review and keep the record
 
 ## Records
 - Inkdrop records follow `inkdrop-journal` (`Coninsa/<project>/<folder>`).
-- After each merged PR: tick its checkbox in `<board> · 1 Plan` (the plan is frozen: nothing
-  else changes there) and write the detail in `<board> · 2 Log`.
-- End of board: release QA report in `docs/qa/reports/`, proposed version, close the Log,
-  rewrite `01 Estado actual`, update `QA/00 Entrega QA` (summary with links to the repo), and
-  list the open `_Equipo` proposals.
+- You are the only one who writes in Inkdrop. After each merged PR: tick its checkbox in
+  `<board> · 1 Plan` (the plan is frozen: nothing else changes there), write the detail in
+  `<board> · 2 Log`, copy the PR's `## QA` rows into `QA/0N <tema>` and update the counts in
+  `QA/00 Entrega QA` (`qa-docs` §0).
+- End of board: release QA report (`qa-docs` §4), proposed version, close the Log, rewrite
+  `01 Estado actual`, and list the open `_Equipo` proposals.
 - Review order: CodeRabbit → you → Mauricio. Never hand a PR over until CodeRabbit has
   reviewed its head commit (`lead-delegation` §6). When you hand a PR to Mauricio, point to
   the 2–3 places in the diff that matter most and any CodeRabbit thread you overruled.

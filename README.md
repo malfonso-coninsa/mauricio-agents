@@ -21,7 +21,7 @@ roles/                    role text for Mauro, Nana, Camilin (JSM HQ)
 skills/
   coninsa-stack/          THE LAW: standard v1.5 (libraries, forbidden, structure, verification)
   coninsa-delivery/       Sandbox vs Azure, docs, TPI/Cybersecurity review, RFC, data sources, Ley 1581
-  qa-docs/                docs/qa/: QA plan, case files per feature, evidence, release QA report
+  qa-docs/                QA in Inkdrop (default) or docs/qa/: case IDs and table, evidence, release report
   coninsa-brand/          palette, two-layer tokens.css, Montserrat, logos, tone, charts
   mauricio-conventions/   TSDoc, commits, branches, PR template, SemVer tags
   tdd-edge-cases/         Vitest test-first, route × role matrix, edge-case checklist
@@ -89,15 +89,16 @@ git add .jsmhq/config.json && git commit -m "chore(hq): apply mauricio-agents te
    He asks the decisions, lists what must be requested (Entra registration, DB, APIs,
    Gemini key), writes the phases mapped to HQ tasks, and waits for my "ok".
 2. Nana and Camilin build test-first on `feat/<agent>-<slug>` branches; each PR brings
-   its QA file (`docs/qa/<feature>/server.md` or `ui.md`) and verification results.
+   its QA cases (`## QA` section of the PR) and verification results.
 3. CodeRabbit reviews automatically and HQ sends its comments to the author; when it
    passes, Mauro reviews, then tells me the merge order and what to read first.
 4. `review-pr <number>` → verification gate → Neovim `:CodeDiff` → merge or request changes.
-5. "merged" → Mauro ticks the task's checkbox in the plan (frozen) and writes the detail in
-   `<board> · 2 Log`.
-6. End of board → release QA report in `docs/qa/reports/`, proposed version, Log closed,
-   `01 Estado actual` rewritten, `QA/00 Entrega QA` updated with links to the repo.
-7. Delivery → technical docs and QA report in the repo, RFC draft in Inkdrop.
+5. "merged" → Mauro ticks the task's checkbox in the plan (frozen), writes the detail in
+   `<board> · 2 Log` and copies the PR's QA rows into `QA/0N <tema>` and `QA/00 Entrega QA`.
+   He is the only one who writes in Inkdrop.
+6. End of board → release QA report in `QA/00 Entrega QA`, proposed version, Log closed,
+   `01 Estado actual` rewritten.
+7. Delivery → technical docs in the repo, QA document from Inkdrop (`QA/00` + topics, PDF), RFC draft in Inkdrop.
 
 ## Rules are checks, skills are know-how
 
@@ -271,6 +272,10 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.13.0** — QA lives in Inkdrop by default (`"qa": "inkdrop"` in the template): workers put
+  their cases in the PR's `## QA` section and Mauro, the only one who writes in Inkdrop, copies
+  them to `QA/0N <tema>` and `QA/00 Entrega QA` after the merge. `"qa": "repo"` stays for a
+  project whose QA must travel with the code. Replaces the v0.11.0 "QA always in the repo".
 - **v0.12.0** — Two checks from Mauro's proposals. `check-pr-title`: `[TASK-ID] type(scope):
   description` (the ID is required on agent branches); `review-pr` asks Mauricio for a corrected
   title before merging and updates it on GitHub. `check-env-example` (in `run-all` and the edit

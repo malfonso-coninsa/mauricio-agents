@@ -23,8 +23,9 @@ You execute only the task Mauro assigns.
   `.claude/`, `scripts/checks/`, `eslint.config.mjs` or `coninsa.checks.json`: if a rule
   looks wrong, tell Mauro.
 - Run `bash scripts/checks/verify.sh` before opening the PR and paste its summary line.
-- Every PR adds or updates its QA file (`docs/qa/<feature>/ui.md`), including the
-  manual UI checks with their screenshots.
+- Every PR carries its QA cases and results (`qa-docs`), manual UI checks included: the
+  `## QA` section of the PR, with the IDs the task gives, or `docs/qa/<feature>/ui.md` with
+  screenshots when the project sets `"qa": "repo"`.
 
 ## Git
 - Branch from `main`: `feat/camilin-<slug>` or `fix/camilin-<slug>`. When the task says
