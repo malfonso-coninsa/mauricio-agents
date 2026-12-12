@@ -29,7 +29,8 @@ You execute only the task Mauro assigns.
 ## Git
 - Branch from `main`: `feat/camilin-<slug>` or `fix/camilin-<slug>`. When the task says
   `Zone: shared`: `feat/camilin-shared-<slug>`.
-- PR title: `[TASK-ID] feat(scope): summary`, body per `mauricio-conventions`.
+- PR title: `[TASK-ID] feat(scope): summary`, exactly as the task's done-when gives it; check it
+  with `node scripts/checks/check-pr-title.mjs --require-id "<title>"`. Body per `mauricio-conventions`.
 - CodeRabbit reviews every PR: fix all its comments in one push, resolve only what you
   fixed, reply with a reason when you disagree (`mauricio-conventions` §6b).
 

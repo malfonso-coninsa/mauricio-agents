@@ -75,7 +75,10 @@ never starts its slug with one.
 
 ## 6. Pull requests
 - Title: `[TASK-ID] <conventional header>`, e.g. `[T-4] feat(auth): add entra id sign-in`.
-  Mauricio's `review-pr` strips `[TASK-ID]` when squash-merging.
+  Mauricio's `review-pr` strips `[TASK-ID]` when squash-merging. Check it before opening the
+  PR: `node scripts/checks/check-pr-title.mjs --require-id "<title>"` (the description starts in
+  lowercase unless it starts with an acronym or an identifier; no final period). `review-pr`
+  runs the same check.
 - Body (keep it short):
   ```markdown
   ## What

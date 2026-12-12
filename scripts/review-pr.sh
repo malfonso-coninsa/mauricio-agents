@@ -14,7 +14,8 @@
 #      active one, and the team verification (scripts/checks/verify.sh) must pass. Nothing
 #      runs on GitHub. Projects with modules and zones also get the active module and one
 #      warning per zone the PR touches, right before Neovim.
-#   4. When you quit Neovim, asks: merge / request changes / leave it.
+#   4. When you quit Neovim, a PR title that is not `[ID] type(scope): description` must be
+#      corrected first (it is updated on GitHub). Then it asks: merge / request changes / leave it.
 #      Merge = squash with subject "<conventional header> (#N)", "[TASK-ID] " removed,
 #      so your base branch keeps one clean commit per PR. HQ still sees the PR as merged
 #      and marks the task done.
@@ -37,6 +38,13 @@ fi
 
 TITLE="$(gh pr view "$PR" --json title -q .title)"
 BASE="$(gh pr view "$PR" --json baseRefName -q .baseRefName)"
+HEAD_BRANCH="$(gh pr view "$PR" --json headRefName -q .headRefName)"
+
+# PR title (v0.12.0): the squash commit takes it. An agent's PR must name its task.
+TITLE_CHECK="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)/templates/project/scripts/checks/check-pr-title.mjs"
+TITLE_ARGS=()
+[[ "$HEAD_BRANCH" =~ ^[a-z]+/(nana|camilin)- ]] && TITLE_ARGS=(--require-id)
+title_ok() { node "$TITLE_CHECK" "${TITLE_ARGS[@]}" "$1" >/dev/null; }
 
 gh pr checkout "$PR"
 git fetch --quiet origin "$BASE"
@@ -117,6 +125,7 @@ fi
 
 echo
 echo "PR #$PR: $TITLE  (base: $BASE)"
+title_ok "$TITLE" || node "$TITLE_CHECK" "${TITLE_ARGS[@]}" "$TITLE" || true
 gh pr view "$PR" --json body -q .body | head -n 40
 if [[ -n "$SCOPE_REPORT" ]]; then
   echo
@@ -126,6 +135,21 @@ echo
 read -r -p "Press Enter to open Neovim..." _
 
 nvim -c "CodeDiff $MERGE_BASE HEAD"
+
+# A wrong title is fixed on GitHub before anything else: it becomes the commit on the base branch.
+while ! title_ok "$TITLE"; do
+  echo
+  echo "!! The PR title does not follow [ID] type(scope): description."
+  read -r -p "Corrected title (Enter leaves the PR as it is, without merging): " NEW_TITLE
+  [[ -n "$NEW_TITLE" ]] || { echo "Left PR #$PR open."; exit 0; }
+  if title_ok "$NEW_TITLE"; then
+    gh api -X PATCH "repos/{owner}/{repo}/pulls/$PR" -f title="$NEW_TITLE" >/dev/null
+    TITLE="$NEW_TITLE"
+    echo "Title updated on GitHub."
+  else
+    node "$TITLE_CHECK" "${TITLE_ARGS[@]}" "$NEW_TITLE" || true
+  fi
+done
 
 # Strip a leading "[T-12] " so the squash commit is a pure Conventional Commit.
 SUBJECT="$(sed -E 's/^\[[^]]+\][[:space:]]*//' <<<"$TITLE") (#$PR)"

@@ -211,6 +211,8 @@ It is enforced three times, all on our machines (no GitHub Actions):
 | `<PREFIX>_*` variables of a zone or integration read only inside it | ESLint `coninsa/env-scope` |
 | Read-only SQL integrations never write; HTTP methods per integration; webhooks verify the signature first | `check-integrations` |
 | Sensitive fields of an integration never logged or persisted outside it | `check-sensitive` |
+| `.env.example` holds names only (`NAME=` or `NAME=<description>`) | `check-env-example` |
+| PR title `[TASK-ID] type(scope): description` | `check-pr-title`, `review-pr` |
 Lint and TypeScript directives in comments are ignored (`noInlineConfig`), so there is no
 way to silence a rule from the code. An exception is a reviewed change to `eslint.config.mjs`
 with its ADR, and it allows only what the ADR says (for effects: `allowEffects([...])`), never
