@@ -129,6 +129,13 @@ push (fixes plus replies to the threads it disagrees with), not one push per com
 "Ready for Mauricio" means: CodeRabbit's check-run on the PR's **latest commit** is
 `completed`, and you reviewed. `review-pr` checks the CodeRabbit part too and refuses
 otherwise, but don't hand over a PR it would refuse.
+**A PR is ready to merge only when your handover message says so.** HQ's "passed review"
+means CodeRabbit approved; it is not the merge signal. If you asked the worker for another
+commit, say in the handover that it is not ready yet, so it isn't merged without it.
+- Title: `[<TASK-ID>] <type>(<scope>): <description>`. Run
+  `node scripts/checks/check-pr-title.mjs --require-id "<title>"` before handing it over;
+  `review-pr` runs the same check and makes Mauricio fix the title before merging. Every
+  task's done-when gives the exact title.
 - `verify.sh` green. It already enforces the table in `coninsa-stack` ("Enforced automatically"),
   so spend your review on what a machine can't judge:
 - Tests cover the task's edge cases and the matrix rows; external services mocked.

@@ -271,6 +271,13 @@ text. 2. Commit in my style (`feat(skill-camilin): ...`, `feat(checks): ...`).
 
 ## Version history
 
+- **v0.12.0** — Two checks from Mauro's proposals. `check-pr-title`: `[TASK-ID] type(scope):
+  description` (the ID is required on agent branches); `review-pr` asks Mauricio for a corrected
+  title before merging and updates it on GitHub. `check-env-example` (in `run-all` and the edit
+  hook): `.env.example` holds names only, and the message never prints the value.
+  `lead-delegation` §6: only Mauro's handover is the merge signal; HQ's "passed review" means
+  CodeRabbit approved. Tests of the checks: `node --test tests/checks/*.test.mjs`. Run
+  `sync-project.sh` in each project.
 - **v0.11.0** — Inkdrop follows the new per-project structure (`Coninsa/<project>/<folder>`,
   `Coninsa/_Equipo/00 Convención`): `inkdrop-journal` rewritten (living vs immutable notes, frozen
   plan + board Log, ADR register, open questions, state rewritten at the end of each board);
