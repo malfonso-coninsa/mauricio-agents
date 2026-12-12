@@ -98,7 +98,8 @@ no authorization logic in client code.
 
 ## Modules, zones and integrations (apps with several modules)
 One app, several **modules** (perfilador, cartera…), built one at a time. A module may live at
-the root (today's perfilador) or in `modules/<name>/` + `app/(<name>)/`; inside
+the root or in `modules/<name>/` + `app/(app)/<name>/` (its pages are a real URL segment inside
+the signed-in group, so the shared session gate wraps them, as perfilador does); inside
 `modules/<name>/` and `shared/` the folders mean the same as at the root (`lib/` is server,
 `components/` is UI). It must work the same with one module per app, if TPI asks for that.
 - **Zones** every module shares: `shared` (Entra ID login and roles, layout, menu, base UI),

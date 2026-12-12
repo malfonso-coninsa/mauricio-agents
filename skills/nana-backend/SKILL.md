@@ -24,6 +24,9 @@ description: Server-side playbook for Nana in Coninsa's Next.js standard — lib
 - Filter queries by what the user may see (prevents IDOR: reading another record by
   changing its id).
 - Several writes that must succeed together → `prisma.$transaction`.
+- Migration evidence runs on THROWAWAY local databases (`lead-delegation` §2): a fresh one and
+  one migrated to the previous migration and seeded, each `prisma migrate deploy` + seed, then
+  drop both. Never `prisma migrate reset`: only the user can consent to it, never an agent.
 - Raw SQL only for pgvector/PostGIS, parametrized, in one module (`lib/db/spatial.ts`).
 - Errors returned to the client are generic; details go to `logger` (masked).
 - Slow side effects (email) go through the **outbox**: write a row in the same

@@ -7,7 +7,7 @@
 # have drifted from it: uncommitted edits here, global files that don't point here,
 # the project's synced copy, the HQ team (roles, skills, network access), and the
 # rules agents saved in their own memory. Each finding is a candidate for a proposal
-# ("Proposal for mauricio-agents" in the Binnacle) or for deletion.
+# (a "Propuesta mauricio-agents" note in Inkdrop Coninsa/_Equipo) or for deletion.
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
